@@ -136,8 +136,7 @@ public:
             if (current->rowData.getId() == id) {
                 if (prev == nullptr) {
                     table[hashValue] = current->next;
-                }
-                else {
+                } else {
                     prev->next = current->next;
                 }
                 delete current;
