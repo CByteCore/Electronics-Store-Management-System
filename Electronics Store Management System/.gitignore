@@ -1,0 +1,15 @@
+# Visual Studio build and cache folders
+.vs/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.tlog
+*.obj
+*.ilk
+*.pdb
+*.exe
