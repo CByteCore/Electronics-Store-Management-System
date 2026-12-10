@@ -1,6 +1,5 @@
 #ifndef ORDER_HPP
 #define ORDER_HPP
-
 #include <iostream>
 #include <string>
 using namespace std;
