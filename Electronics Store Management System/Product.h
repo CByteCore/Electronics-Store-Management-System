@@ -25,6 +25,7 @@ public :
 	{
 		WarrantyDur = WD;
 	}
+
 	void setProductBrand(string PB)
 	{
 		ProductBrand = PB;
