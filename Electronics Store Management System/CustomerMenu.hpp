@@ -3,13 +3,14 @@
 #include <iomanip>
 using namespace std;
 
+#include "HashTable.hpp"
 #include "Customer.hpp"
 #include "Product.hpp"
 
 class CustomerMenu {
     private:
     HashTable<Customer> cht;
-    HashTable<Product>* pht;
+    HashTable<Product>& pht;
     Customer* signedInCustomer;
 
     
@@ -17,40 +18,45 @@ class CustomerMenu {
     CustomerMenu(HashTable<Product>& productHashTable) : pht(productHashTable) {}
 
     void registerCustomer(string name, string email){
-        ht.insertItem(*new Customer(name, email));
+        cht.insertItem(*new Customer(name, email));
     }
 
     void signIn(Customer& customer) {
-        if (ht.searchTable(customer.getId()))
-            signedInCustomer = customer;
+        if (cht.searchTable(customer.getId()))
+            signedInCustomer = &customer;
     }
 
     void displayProducts() {
-        pht->printTable();
+        pht.printTable();
     };
 
     void addToCart(string productId, int quantity) {
-        Product &p = searchTable(productId);
+        Product p = *pht.searchTable(productId);
 
-        if (!p) {
+        if (!&p) {
             cout << "Product not found" << endl;
             return;
         }
         
-        p.quantity -= quantity; // Update product stock
-        signedInCustomer->cart.addNode(p);
+        p.setProductStock(p.getStock() - quantity); // Update product stock
+        signedInCustomer->addProduct(p);
     }
 
     void displayCart() {
-        for (Product p in (signedInCustomer->cart.getProducts())) {
+        Product *p = signedInCustomer->getProducts();
+        for (int i = 0; i < signedInCustomer->getCartItemCount(); i++) {
             cout << "_________________________________________________";
-            cout << "|" << setw(50) << "|\n|" << setw(45) << p.getName() << setw(5) << p.getPrice() << "|\n|" << setw(50) << "|\n|" << setw(50) << "|\n";
+            cout << "|" << setw(50) << "|\n|" << setw(45) << p[i].getProductName() << setw(5) << p[i].getProductPrice() << "|\n|" << setw(50) << "|\n|" << setw(50) << "|\n";
         }
         cout << "_________________________________________________";
     }
 
     void checkout() {
         // m3rf4
-        signedInCustomer->cart.clear();
+        signedInCustomer->clearCart();
+    }
+
+    void displayReciept() {
+        //me7tag orders
     }
 };
