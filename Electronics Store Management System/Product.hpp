@@ -11,6 +11,8 @@ private:
 	int ProductStock;
 	int WarrantyDur;
 public :
+	Product ();
+
 	Product(string ProductName, string ProductId, double ProductPrice, int ProductStock,string ProductBrand,int WarrantyDur){
 		this->ProductName = ProductName;
 		this->ProductId = ProductId;
