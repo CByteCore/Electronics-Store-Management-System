@@ -140,9 +140,11 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Electronics Store Management System.cpp" />
+    <ClCompile Include="Product.h" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="hashtable.hpp" />
+    <ClInclude Include="Menus.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include=".gitignore" />

@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Electronics Store Management System/Electronics Store Management System.vcxproj" />
+  <Project Path="Electronics Store Management System/Electronics Store Management System.vcxproj" Id="b2ea0b1b-4a37-4593-ade3-6f3a73abb67a" />
 </Solution>
