@@ -527,11 +527,10 @@ public:
             cout << "========================================\n";
             cout << "1. Admin Menu\n";
             cout << "2. Customer Menu\n";
-            cout << "3. Order Menu\n";
             cout << "0. Exit\n";
             cout << "========================================\n";
 
-            int choice = menu::readValidInt("Enter your choice (0-3): ", 0);
+            int choice = menu::readValidInt("Enter your choice (0-2): ", 0);
 
             switch (choice) {
                 case 1:
@@ -540,15 +539,12 @@ public:
                 case 2:
                     customerMenu.run();
                     break;
-                case 3:
-                    orderMenu.run();
-                    break;
                 case 0:
                     running = false;
                     cout << "Exiting system. Goodbye!\n";
                     break;
                 default:
-                    cout << "Invalid choice. Please select between 0 and 3.\n";
+                    cout << "Invalid choice. Please select between 0 and 2.\n";
                     break;
             }
         }
