@@ -1,3 +1,6 @@
+#ifndef CUSTOMER_HPP
+#define CUSTOMER_HPP
+
 #include <string>
 using namespace std;
 
@@ -5,30 +8,30 @@ using namespace std;
 #include "Product.hpp"
 
 class Customer {
-    private:
-    inline static string baseId = "1";
-    string id, name, email;
+private:
+    inline static int nextId = 1;
+    string id;
+    string name;
+    string email;
     Cart cart;
 
-    public:
-    Customer(string name, string email) : name(name), email(email) {
-        id = baseId;
-        int baseIdInt = 0;
-        for (int i = 0; i < baseId.length(); i++) {
-            baseIdInt += (10 ^ i) * baseId[baseId.length() - i - 1];
-        }
-        baseId = baseIdInt;
+public:
+    Customer(const string& name, const string& email)
+        : id(to_string(nextId++)), name(name), email(email) {}
+
+    int removeProduct(const string& productId, int quantity) {
+        return cart.removeNode(productId, quantity);
     }
 
-    void addProduct(Product p) {
-        cart.addNode(p);
+    bool addProduct(const Product& product, int quantity) {
+        return cart.addNode(product, quantity);
     }
 
-    Product* getProducts() {
-        return cart.getProducts();
+    const OrderItem* getCartItems() const {
+        return cart.getItems();
     }
 
-    int getCartItemCount() {
+    int getCartItemCount() const {
         return cart.size();
     }
 
@@ -36,5 +39,9 @@ class Customer {
         cart.clear();
     }
 
-    string getId() {return id;}
+    string getId() const {
+        return id;
+    }
 };
+
+#endif

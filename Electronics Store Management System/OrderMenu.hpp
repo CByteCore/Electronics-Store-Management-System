@@ -74,30 +74,62 @@ public:
 
     // Programmatic helper so CustomerMenu / checkout can record an order directly
     string addOrder(const string& custId,
-                    const string& productId,
-                    const string& productName,
-                    int amt,
-                    double price) {
-        if (custId.empty() || productId.empty() || amt <= 0 || price < 0.0) {
+                    const OrderItem* items,
+                    int itemCount) {
+        if (custId.empty() || items == nullptr || itemCount <= 0) {
             return "";
         }
+        for (int i = 0; i < itemCount; ++i) {
+            if (items[i].productId.empty() || items[i].quantity <= 0 ||
+                items[i].unitPrice < 0.0) {
+                return "";
+            }
+        }
+
         string orderId = generateOrderId();
-        Order newOrder(orderId, custId, productId, productName, amt, price);
+        Order newOrder(orderId, custId, items, itemCount);
         if (oht.insertItem(newOrder)) {
             return orderId;
         }
         return "";
     }
 
+    string addOrder(const string& custId,
+                    const string& productId,
+                    const string& productName,
+                    int amt,
+                    double price) {
+        OrderItem item = {productId, productName, amt, price};
+        return addOrder(custId, &item, 1);
+    }
+
     void placeOrderInteractive() {
         cout << "\n--- Place New Order ---\n";
         string custId = readNonEmptyLine("Enter Customer ID: ");
-        string productId = readNonEmptyLine("Enter Product ID: ");
-        string productName = readNonEmptyLine("Enter Product Name: ");
-        int amt = readValidInt("Enter Quantity: ", 1);
-        double price = readValidDouble("Enter Unit Price (EGP): ", 0.0);
+        OrderItem* items = nullptr;
+        int itemCount = 0;
+        char addAnother = 'y';
+        while (addAnother == 'y' || addAnother == 'Y') {
+            OrderItem* expandedItems = new OrderItem[itemCount + 1];
+            for (int i = 0; i < itemCount; ++i) {
+                expandedItems[i] = items[i];
+            }
+            delete[] items;
+            items = expandedItems;
 
-        string orderId = addOrder(custId, productId, productName, amt, price);
+            OrderItem& item = items[itemCount++];
+            item.productId = readNonEmptyLine("Enter Product ID: ");
+            item.productName = readNonEmptyLine("Enter Product Name: ");
+            item.quantity = readValidInt("Enter Quantity: ", 1);
+            item.unitPrice = readValidDouble("Enter Unit Price (EGP): ", 0.0);
+
+            cout << "Add another product? (y/n): ";
+            cin >> addAnother;
+            clearInputStream();
+        }
+
+        string orderId = addOrder(custId, items, itemCount);
+        delete[] items;
         if (!orderId.empty()) {
             cout << "Order placed successfully! Assigned Order ID: " << orderId << "\n";
         } else {

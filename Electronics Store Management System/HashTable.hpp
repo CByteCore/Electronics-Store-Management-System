@@ -223,7 +223,7 @@ public:
             while (current != nullptr) {
                 if (current->rowData.getcustId() == custId) {
                     current->rowData.display();
-                    total += current->rowData.getAmt() * current->rowData.getPrice();
+                    total += current->rowData.getTotal();
                 }
                 current = current->next;
             }

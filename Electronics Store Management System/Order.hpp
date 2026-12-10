@@ -1,20 +1,46 @@
 #ifndef ORDER_HPP
 #define ORDER_HPP
+
 #include <iostream>
 #include <string>
 using namespace std;
+
+struct OrderItem {
+    string productId;
+    string productName;
+    int quantity;
+    double unitPrice;
+
+    double getTotal() const {
+        return quantity * unitPrice;
+    }
+};
 
 class Order {
 private:
     string orderId;
     string custId;
-    string productId;
-    string productName;
-    int amt;
-    double price;
+    OrderItem* items;
+    int itemCount;
+
+    void copyItems(const OrderItem* source, int count) {
+        itemCount = count;
+        items = count > 0 ? new OrderItem[count] : nullptr;
+        for (int i = 0; i < count; ++i) {
+            items[i] = source[i];
+        }
+    }
 
 public:
-    Order() : amt(0), price(0.0) {}
+    Order() : items(nullptr), itemCount(0) {}
+
+    Order(const string& orderId,
+          const string& custId,
+          const OrderItem* items,
+          int itemCount)
+        : orderId(orderId), custId(custId), items(nullptr), itemCount(0) {
+        copyItems(items, itemCount);
+    }
 
     Order(const string& orderId,
           const string& custId,
@@ -22,39 +48,94 @@ public:
           const string& productName,
           int amt,
           double price)
-        : orderId(orderId),
-          custId(custId),
-          productId(productId),
-          productName(productName),
-          amt(amt),
-          price(price) {}
+        : orderId(orderId), custId(custId), items(new OrderItem[1]), itemCount(1) {
+        items[0] = {productId, productName, amt, price};
+    }
 
-    // Getters required by HashTable<Order>
+    Order(const Order& other)
+        : orderId(other.orderId), custId(other.custId), items(nullptr), itemCount(0) {
+        copyItems(other.items, other.itemCount);
+    }
+
+    Order& operator=(const Order& other) {
+        if (this != &other) {
+            OrderItem* copiedItems = other.itemCount > 0
+                ? new OrderItem[other.itemCount]
+                : nullptr;
+            for (int i = 0; i < other.itemCount; ++i) {
+                copiedItems[i] = other.items[i];
+            }
+
+            delete[] items;
+            orderId = other.orderId;
+            custId = other.custId;
+            items = copiedItems;
+            itemCount = other.itemCount;
+        }
+        return *this;
+    }
+
+    ~Order() {
+        delete[] items;
+    }
+
     string getId() const { return orderId; }
     string getcustId() const { return custId; }
-    int getAmt() const { return amt; }
-    double getPrice() const { return price; }
+    const OrderItem* getItems() const { return items; }
+    int getItemCount() const { return itemCount; }
 
-    // Additional getters
-    string getProductId() const { return productId; }
-    string getProductName() const { return productName; }
-    double getTotal() const { return amt * price; }
+    int getAmt() const {
+        int quantity = 0;
+        for (int i = 0; i < itemCount; ++i) {
+            quantity += items[i].quantity;
+        }
+        return quantity;
+    }
 
-    // Setters
+    double getPrice() const {
+        return itemCount == 0 ? 0.0 : items[0].unitPrice;
+    }
+
+    string getProductId() const {
+        return itemCount == 0 ? "" : items[0].productId;
+    }
+
+    string getProductName() const {
+        return itemCount == 0 ? "" : items[0].productName;
+    }
+
+    double getTotal() const {
+        double total = 0.0;
+        for (int i = 0; i < itemCount; ++i) {
+            total += items[i].getTotal();
+        }
+        return total;
+    }
+
     void setOrderId(const string& id) { orderId = id; }
     void setCustId(const string& id) { custId = id; }
-    void setProductId(const string& id) { productId = id; }
-    void setProductName(const string& name) { productName = name; }
-    void setAmt(int amount) { amt = amount; }
-    void setPrice(double unitPrice) { price = unitPrice; }
+    void setProductId(const string& id) {
+        if (itemCount > 0) items[0].productId = id;
+    }
+    void setProductName(const string& name) {
+        if (itemCount > 0) items[0].productName = name;
+    }
+    void setAmt(int amount) {
+        if (itemCount > 0) items[0].quantity = amount;
+    }
+    void setPrice(double unitPrice) {
+        if (itemCount > 0) items[0].unitPrice = unitPrice;
+    }
 
     void display() const {
-        cout << orderId
-             << " | Customer: " << custId
-             << " | Product: " << productName << " (" << productId << ")"
-             << " | Qty: " << amt
-             << " | Price: " << price << " EGP"
-             << " | Subtotal: " << (amt * price) << " EGP\n";
+        cout << orderId << " | Customer: " << custId << '\n';
+        for (int i = 0; i < itemCount; ++i) {
+            cout << "  Product: " << items[i].productName << " (" << items[i].productId << ")"
+                 << " | Qty: " << items[i].quantity
+                 << " | Price: " << items[i].unitPrice << " EGP"
+                 << " | Subtotal: " << items[i].getTotal() << " EGP\n";
+        }
+        cout << "  Order Total: " << getTotal() << " EGP\n";
     }
 };
 
