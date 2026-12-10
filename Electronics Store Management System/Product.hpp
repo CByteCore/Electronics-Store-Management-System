@@ -11,9 +11,9 @@ private:
 	int ProductStock;
 	int WarrantyDur;
 public :
-	Product(string ProductName, string ProductId, double ProductPrice, int ProductStock,string ProductBrand,int WarrantyDur)
+	Product ();
 
-	{
+	Product(string ProductName, string ProductId, double ProductPrice, int ProductStock,string ProductBrand,int WarrantyDur){
 		this->ProductName = ProductName;
 		this->ProductId = ProductId;
 		this->ProductPrice = ProductPrice;
@@ -21,55 +21,55 @@ public :
 		this->ProductBrand = ProductBrand;
 		this->WarrantyDur = WarrantyDur;
 	}
-	void setWarrantyDur(int WD)
-	{
+
+	void setWarrantyDur(int WD){
 		WarrantyDur = WD;
 	}
 
-	void setProductBrand(string PB)
-	{
+	void setProductBrand(string PB){
 		ProductBrand = PB;
 	}
-	void setProductName(string PN)
-	{
+
+	void setProductName(string PN){
 		ProductName = PN;
 	}
-	void setProductId(string PID)
-	{
+	
+	void setProductId(string PID){
 		ProductId = PID;
 	}
-	void setProductPrice(double PP)
-	{
+
+	void setProductPrice(double PP){
 		ProductPrice = PP;
 	}
-	void setProductStock(int PS)
-	{
+
+	void setProductStock(int PS){
 		ProductStock = PS;
 	}
-	string getProductName() const
-	{
+
+	string getProductName() const{
 		return ProductName;
 	}
-	string getId () const
-	{
+
+	string getId () const{
 		return ProductId;
 	}
-	double getProductPrice() const
-	{
+
+	double getProductPrice() const{
 		return ProductPrice;
 	}
-	int getStock() const
-	{
+
+	int getStock() const{
 		return ProductStock;
 	}
-	string getBrand() const
-	{
+
+	string getBrand() const{
 		return ProductBrand;
 	}
-	int getWarrantyDur()
-	{
+
+	int getWarrantyDur(){
 		return WarrantyDur;
 	}
+
 	void display() const {
 		cout << ProductId << " | " << ProductBrand << " | " << ProductName
 			<< " | " << ProductPrice << " EGP | Stock: " << ProductStock << "Warranty duration in months " << "|" << WarrantyDur << endl;

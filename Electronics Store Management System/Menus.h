@@ -5,7 +5,7 @@
 #include <string>
 #include <limits>
 #include "hashTable.hpp"
-#include "Product.h"
+#include "Product.hpp"
 using namespace std;
 
 
@@ -159,21 +159,22 @@ inline void adminMenu(HashTable<Product>& products)
 			p->display();
 			break;
 		}
-	case 3:
-	{
-		string id;
-		cout << "enter id that you want to remove " << endl;
-		cin >> id;
-		if (products.removeItem(id))
+		case 3:
 		{
-			cout << "product has been deleted" << endl;
+			string id;
+			cout << "enter id that you want to remove " << endl;
+			cin >> id;
+			if (products.removeItem(id))
+			{
+				cout << "product has been deleted" << endl;
+			}
+			else
+			{
+				cout << "product not deleted" << endl;
+			}
+			break;
+		} 
 		}
-		else
-		{
-			cout << "product not deleted" << endl;
+		} while (choice != 0);
 		}
-		break;
-}
-
-
-#endif
+#endif 
