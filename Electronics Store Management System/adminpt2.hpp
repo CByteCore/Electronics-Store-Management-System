@@ -77,9 +77,10 @@ namespace admin_pt2 {
         string brand = readNonEmptyLine("Enter product brand: ");
         double price = readValidDouble("Enter product price: ", 0.0);
         int stock = readValidInt("Enter initial stock quantity: ", 0);
+        int warrantyDur = readValidInt("Enter warranty duration (months): ", 0);
 
         string newId = generateProductId(products, nextProductNumber, idPrefix);
-        ProductT newProduct(newId, name, brand, price, stock);
+        ProductT newProduct(name, newId, price, stock, brand, warrantyDur);
 
         if (products.insertItem(newProduct)) {
             cout << "Product added successfully! Assigned Product ID: " << newId << "\n";
