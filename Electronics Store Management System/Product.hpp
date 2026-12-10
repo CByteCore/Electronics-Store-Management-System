@@ -1,0 +1,76 @@
+#include <iostream>
+#include <string>
+using namespace std;
+class Product
+{
+private:
+	string ProductBrand;
+	string ProductName;
+	string ProductId;
+	double ProductPrice;
+	int ProductStock;
+	int WarrantyDur;
+public :
+	Product(string ProductName, string ProductId, double ProductPrice, int ProductStock,string ProductBrand,int WarrantyDur)
+
+	{
+		this->ProductName = ProductName;
+		this->ProductId = ProductId;
+		this->ProductPrice = ProductPrice;
+		this->ProductStock = ProductStock;
+		this->ProductBrand = ProductBrand;
+		this->WarrantyDur = WarrantyDur;
+	}
+	void setWarrantyDur(int WD)
+	{
+		WarrantyDur = WD;
+	}
+	void setProductBrand(string PB)
+	{
+		ProductBrand = PB;
+	}
+	void setProductName(string PN)
+	{
+		ProductName = PN;
+	}
+	void setProductId(string PID)
+	{
+		ProductId = PID;
+	}
+	void setProductPrice(double PP)
+	{
+		ProductPrice = PP;
+	}
+	void setProductStock(int PS)
+	{
+		ProductStock = PS;
+	}
+	string getProductName() const
+	{
+		return ProductName;
+	}
+	string getId () const
+	{
+		return ProductId;
+	}
+	double getProductPrice() const
+	{
+		return ProductPrice;
+	}
+	int getStock() const
+	{
+		return ProductStock;
+	}
+	string getBrand() const
+	{
+		return ProductBrand;
+	}
+	int getWarrantyDur()
+	{
+		return WarrantyDur;
+	}
+	void display() const {
+		cout << ProductId << " | " << ProductBrand << " | " << ProductName
+			<< " | " << ProductPrice << " EGP | Stock: " << ProductStock << "Warranty duration in months " << "|" << WarrantyDur << endl;
+	}
+};
