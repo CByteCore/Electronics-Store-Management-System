@@ -296,16 +296,7 @@ public:
     }
 };
 
-// ============================================================================
-// CustomerMenu: customer sign-in, registration, shopping, returns, receipts
-// Expected CustomerT contract:
-//   - CustomerT(const string& id, const string& name,
-//               const string& email, const string& password)
-//   - string getId() const
-//   - string getName() const
-//   - string getPassword() const
-//   - void display() const
-// ============================================================================
+//Customer Menu
 template <typename CustomerT>
 class CustomerMenu {
 private:
