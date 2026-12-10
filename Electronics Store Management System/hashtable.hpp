@@ -13,21 +13,18 @@ private:
         Node(const T& value, Node* n = nullptr) : rowData(value), next(n) {}
     };
 
-    Node* table[hashGroups];
+    Node* table[hashGroups]{};
     int mySize;
 public:
 
-    HashTable() : mySize(0) {
-        for (int i = 0; i < hashGroups; i++) {
-            table[i] = nullptr;
-        }
-    }
+    HashTable() : mySize(0) {}
 
     ~HashTable() {
         clear();
     }
 
     void clear() {
+        if (isEmpty()) return;
         for (int i = 0; i < hashGroups; i++) {
             Node* current = table[i];
             while (current != nullptr) {
@@ -42,19 +39,11 @@ public:
 
     HashTable(const HashTable& other) : mySize(other.mySize) {
         //handle empty source table
-        if (other.mySize == 0) {
-            for (int i = 0; i < hashGroups; i++) {
-                table[i] = nullptr;
-            }
-            return;
-        }
-
+        if (other.mySize == 0) return;
+        
         for (int i = 0; i < hashGroups; i++) {
-            table[i] = nullptr;
-            if (other.table[i] == nullptr) {
-                continue; //skip to the next i of the loop if bucket is empty
-            }
-
+            if (other.table[i] == nullptr) continue; //skip to the next i of the loop if bucket is empty
+            
             //copy the first node of the bucket
             table[i] = new Node(other.table[i]->rowData);
             Node* last = table[i];
@@ -122,12 +111,14 @@ public:
             }
             current = current->next;
         }
+
         table[hashValue] = new Node(item, table[hashValue]);
         mySize++;
         return true;
     }
 
     bool removeItem(const std::string& id) {
+        if (isEmpty()) return false;
         int hashValue = hashFunction(id);
         Node* current = table[hashValue];
         Node* prev = nullptr;
@@ -150,6 +141,8 @@ public:
     }
 
     T* searchTable(const std::string& id) {
+        if (isEmpty()) return nullptr;
+
         int hashValue = hashFunction(id);
         Node* current = table[hashValue];
         while (current != nullptr) {
@@ -162,6 +155,8 @@ public:
     }
 
     void printTable() const {
+        if (isEmpty()) return;
+
         for (int i = 0; i < hashGroups; i++) {
             if (table[i] == nullptr) continue; //skip to the next i of the loop if bucket is empty
             std::cout << "---Bucket " << i << " ---\n";
@@ -175,6 +170,7 @@ public:
 
     //call only using product hashtables
     void printInStock() const {
+        if (isEmpty()) return;
         for (int i = 0; i < hashGroups; i++) {
             if (table[i] == nullptr) continue;
             Node* current = table[i];
@@ -189,6 +185,7 @@ public:
 
     //call only using product hashtables
     void printByBrand(const std::string& brand) const {
+        if (isEmpty()) return;
         for (int i = 0; i < hashGroups; i++) {
             if (table[i] == nullptr) continue;
             Node* current = table[i];
@@ -203,6 +200,7 @@ public:
 
     //call only using product hashtables
     void printLowStock(int threshold) const {
+        if (isEmpty()) return;
         for (int i = 0; i < hashGroups; i++) {
             if (table[i] == nullptr) continue;
             Node* current = table[i];
@@ -218,6 +216,7 @@ public:
     //call only using order hashtables
     void printReceipt(const std::string& custId, double& total) const {
         total = 0.0;
+        if (isEmpty()) return;
         for (int i = 0; i < hashGroups; i++) {
             if (table[i] == nullptr) continue;
             Node* current = table[i];
@@ -233,6 +232,7 @@ public:
 
     //call only for order hashtables
     int orderAmt(const std::string& custId) const {
+        if (isEmpty()) return 0;
         int count = 0;
         for (int i = 0; i < hashGroups; i++) {
             if (table[i] == nullptr) continue;
