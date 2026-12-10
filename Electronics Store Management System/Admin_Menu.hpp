@@ -1,5 +1,5 @@
-#ifndef ADMINPT2_MENU_HPP
-#define ADMINPT2_MENU_HPP
+#ifndef ADMIN_MENU_HPP
+#define ADMIN_MENU_HPP
 
 #include <iostream>
 #include "adminpt2.hpp"
