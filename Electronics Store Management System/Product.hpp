@@ -1,6 +1,5 @@
 #ifndef PRODUCT_HPP
 #define PRODUCT_HPP
-
 #include <iostream>
 #include <string>
 using namespace std;
@@ -78,5 +77,4 @@ public :
 			<< " | " << ProductPrice << " EGP | Stock: " << ProductStock << "Warranty duration in months " << "|" << WarrantyDur << endl;
 	}
 };
-
 #endif
