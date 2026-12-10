@@ -15,7 +15,7 @@ namespace admin_pt2 {
                                 bool& isLoggedIn) {
         while (isLoggedIn) {
             cout << "\n==============================\n";
-            cout << "     ADMIN MENU (PART 2)\n";
+            cout << "     ADMIN MENU\n";
             cout << "==============================\n";
             cout << "1. Sign in\n";
             cout << "2. Display products\n"
