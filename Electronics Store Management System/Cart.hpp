@@ -11,8 +11,8 @@ class Cart {
     int length = 0;
     
     public:
-    Product[] getProducts() {
-        Product p[];
+    Product* getProducts() {
+        Product p[length];
         Node *node = head;
         for (int i = 0; i < length; i++) {
             p[i] = node->product;
@@ -21,18 +21,15 @@ class Cart {
         return p;
     }
 
-    void addNode(int index, Node& node) {
-        if (index < 0 || index > length) return;
+    void addNode(Product product) {
+        Node *node;
+        node->product = product;
 
         if (length > 0) { //Non-Empty List
-            if (index != length){ //Insert at Middle
-                node.nextNode = findNodeI(index);
-            } else { //Insert at End
-                tail = &node;
-            }
+            tail = node;
         } else { //Empty List - Insert at Start
-            head = &node;
-            tail = &node;
+            head = node;
+            tail = node;
         }
 
         length++;

@@ -20,5 +20,21 @@ class Customer {
         baseId = baseIdInt;
     }
 
+    void addProduct(Product p) {
+        cart.addNode(p);
+    }
+
+    Product* getProducts() {
+        return cart.getProducts();
+    }
+
+    int getCartItemCount() {
+        return cart.size();
+    }
+
+    void clearCart() {
+        cart.clear();
+    }
+
     string getId() {return id;}
 };
