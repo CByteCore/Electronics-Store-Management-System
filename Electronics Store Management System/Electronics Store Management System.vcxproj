@@ -140,14 +140,22 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Electronics Store Management System.cpp" />
-    <ClCompile Include="Product.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Admin.hpp" />
+    <ClInclude Include="AdminMenu.hpp" />
+    <ClInclude Include="adminpt2.hpp" />
+    <ClInclude Include="Cart.hpp" />
+    <ClInclude Include="Customer.hpp" />
+    <ClInclude Include="CustomerMenu.hpp" />
     <ClInclude Include="hashtable.hpp" />
-    <ClInclude Include="Menus.h" />
+    <ClInclude Include="Menus.hpp" />
+    <ClInclude Include="Order.hpp" />
+    <ClInclude Include="OrderMenu.hpp" />
+    <ClInclude Include="Product.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <None Include=".gitignore" />
+    <None Include="Common_Project_Specifications.pdf" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

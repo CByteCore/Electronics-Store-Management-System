@@ -13,7 +13,7 @@ private:
 	int ProductStock;
 	int WarrantyDur;
 public :
-	Product ();
+	Product() = default;
 
 	Product(string ProductName, string ProductId, double ProductPrice, int ProductStock,string ProductBrand,int WarrantyDur){
 		this->ProductName = ProductName;
@@ -68,7 +68,7 @@ public :
 		return ProductBrand;
 	}
 
-	int getWarrantyDur(){
+	int getWarrantyDur() const{
 		return WarrantyDur;
 	}
 
