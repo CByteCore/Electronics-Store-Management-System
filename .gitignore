@@ -362,3 +362,5 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 /Electronics Store Management System/Electronics Store Management System.vcxproj
+/Electronics Store Management System/Electronics Store Management System.vcxproj.filters
+/Electronics Store Management System/Electronics Store Management System.vcxproj

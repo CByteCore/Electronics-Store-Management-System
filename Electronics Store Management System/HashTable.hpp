@@ -246,5 +246,22 @@ public:
         }
         return count;
     }
+
+    //call only for customer hashtables during registration
+    bool userExists(const std::string& name, const std::string& email) const {
+		if (isEmpty()) return false;
+
+		for (int i = 0; i < hashGroups; i++) {
+			if (table[i] == nullptr) continue;
+			Node* current = table[i];
+			while (current != nullptr) {
+				if (current->rowData.getName() == name || current->rowData.getEmail() == email) {
+					return true;
+				}
+				current = current->next;
+			}
+		}
+        return false;
+    }
 };
 #endif /*hashT*/
