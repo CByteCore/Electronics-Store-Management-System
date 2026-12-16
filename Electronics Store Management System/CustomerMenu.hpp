@@ -73,9 +73,9 @@ public:
         double total = 0.0;
         for (int i = 0; i < signedInCustomer->getCartItemCount(); ++i) {
             cout << items[i].productName << " (" << items[i].productId << ")"
-                 << " | Qty: " << items[i].quantity
-                 << " | Price: " << items[i].unitPrice << " EGP"
-                 << " | Subtotal: " << items[i].getTotal() << " EGP\n";
+                << " | Qty: " << items[i].quantity
+                << " | Price: " << items[i].unitPrice << " EGP"
+                << " | Subtotal: " << items[i].getTotal() << " EGP\n";
             total += items[i].getTotal();
         }
         cout << "Cart Total: " << total << " EGP\n";
@@ -91,6 +91,16 @@ public:
             return;
         }
 
+        const OrderItem *products = signedInCustomer->getCartItems();
+        for (int i = 0; i < signedInCustomer->getCartItemCount(); i++) {
+            const OrderItem cartItem = products[i];
+            Product *product = pht.searchTable(cartItem.productId);
+            
+            if (cartItem.quantity > product->getStock()) {
+            cout << "Insufficient stock.\n";
+            return;
+        }}
+        
         string orderId = om.addOrder(
             signedInCustomer->getId(),
             signedInCustomer->getCartItems(),
