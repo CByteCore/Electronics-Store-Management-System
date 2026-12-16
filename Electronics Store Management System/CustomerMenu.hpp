@@ -15,15 +15,11 @@ private:
     Customer* signedInCustomer;
 
 public:
-    CustomerMenu(HashTable<Product>& productHashTable,
-                 HashTable<Customer>& customerHashTable,
-                 OrderMenu& orderMenu)
-        : cht(customerHashTable),
-          pht(productHashTable),
-          om(orderMenu),
-          signedInCustomer(nullptr) {}
+    CustomerMenu(HashTable<Product>& productHashTable, HashTable<Customer>& customerHashTable, OrderMenu& orderMenu)
+        : cht(customerHashTable), pht(productHashTable), om(orderMenu), signedInCustomer(nullptr) {}
 
-    void registerCustomer(const string& name, const string& email) {
+    void registerCustomer(string& name, string& email) {
+        // TODO: Check if user exists
         cht.insertItem(Customer(name, email));
     }
 
@@ -63,7 +59,7 @@ public:
         product->setProductStock(product->getStock() - quantity);
     }
 
-    void displayCart() const {
+    void displayCart() {
         if (signedInCustomer == nullptr) {
             cout << "Please sign in first.\n";
             return;
@@ -73,9 +69,9 @@ public:
         double total = 0.0;
         for (int i = 0; i < signedInCustomer->getCartItemCount(); ++i) {
             cout << items[i].productName << " (" << items[i].productId << ")"
-                 << " | Qty: " << items[i].quantity
-                 << " | Price: " << items[i].unitPrice << " EGP"
-                 << " | Subtotal: " << items[i].getTotal() << " EGP\n";
+                << " | Qty: " << items[i].quantity
+                << " | Price: " << items[i].unitPrice << " EGP"
+                << " | Subtotal: " << items[i].getTotal() << " EGP\n";
             total += items[i].getTotal();
         }
         cout << "Cart Total: " << total << " EGP\n";
@@ -91,6 +87,16 @@ public:
             return;
         }
 
+        const OrderItem *products = signedInCustomer->getCartItems();
+        for (int i = 0; i < signedInCustomer->getCartItemCount(); i++) {
+            const OrderItem cartItem = products[i];
+            Product *product = pht.searchTable(cartItem.productId);
+            
+            if (cartItem.quantity > product->getStock()) {
+            cout << "Insufficient stock.\n";
+            return;
+        }}
+        
         string orderId = om.addOrder(
             signedInCustomer->getId(),
             signedInCustomer->getCartItems(),
@@ -105,7 +111,7 @@ public:
         signedInCustomer->clearCart();
     }
 
-    void returnProduct(const string& productId, int quantity) {
+    void returnProduct(string& productId, int quantity) {
         if (signedInCustomer == nullptr || quantity <= 0) {
             cout << "Please sign in and enter a valid quantity.\n";
             return;
