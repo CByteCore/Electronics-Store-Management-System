@@ -19,8 +19,8 @@ public:
     Customer(string& name, string& email)
         : id(to_string(nextId++)), name(name), email(email) {}
 
-    string getUserName() {return name;}
-    string getEmail() {return email;}
+    const string& getUserName() const {return name;}
+    const string& getEmail() const {return email;}
 
     bool addProduct(Product& product, int quantity) {
         return cart.addProduct(product, quantity);

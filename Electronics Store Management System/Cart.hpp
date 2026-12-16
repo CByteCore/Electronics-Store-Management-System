@@ -74,7 +74,9 @@ public:
         Node* prev = nullptr;
         for (Node* current = head; current != nullptr; prev = current, current = current->getNext()) {
             OrderItem* item = current->getCartItem();
-            if (item->productId != productId) continue;
+            if (item->productId != productId) { 
+                continue;
+            }
 
             // Removing fewer than in cart: just decrease its quantity
             if (quantity < item->quantity) {
@@ -83,9 +85,14 @@ public:
             }
 
             // Removing all (or more): unlink the node
-            if (prev == nullptr) head = current->getNext();
-            else prev->setNext(current->getNext());
-            if (current == tail) tail = prev;
+            if (prev == nullptr) {
+                head = current->getNext();
+            } else {
+                prev->setNext(current->getNext());
+            }
+            if (current == tail) { 
+                tail = prev;
+            }
 
             delete item;
             delete current;
@@ -99,15 +106,15 @@ public:
 
     OrderItem* getItems() {
         OrderItem *items = new OrderItem[itemCount];
-        int i = 0;
+        int index = 0;
         for (Node *current = head; current != nullptr; current = current->getNext()) {
-            items[i++] = *current->getCartItem();
+            items[index++] = *current->getCartItem();
         }
 
         return items;
     };
 
-    int size() { return itemCount; }
+    const int& size() const { return itemCount; }
 
     void clear() {
         while (head != nullptr) {

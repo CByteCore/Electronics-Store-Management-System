@@ -23,7 +23,7 @@ public:
         cht.insertItem(Customer(name, email));
     }
 
-    bool signIn(Customer& customer) {
+    bool signIn(const Customer& customer) {
         signedInCustomer = cht.searchTable(customer.getId());
         return signedInCustomer != nullptr;
     }
@@ -32,7 +32,7 @@ public:
         pht.printTable();
     }
 
-    void addToCart(string& productId, int quantity) {
+    void addToCart(const string& productId, int quantity) {
         if (signedInCustomer == nullptr) {
             cout << "Please sign in first.\n";
             return;
@@ -59,7 +59,7 @@ public:
         product->setProductStock(product->getStock() - quantity);
     }
 
-    void displayCart() const {
+    void displayCart() {
         if (signedInCustomer == nullptr) {
             cout << "Please sign in first.\n";
             return;
@@ -111,7 +111,7 @@ public:
         signedInCustomer->clearCart();
     }
 
-    void returnProduct(const string& productId, int quantity) {
+    void returnProduct(string& productId, int quantity) {
         if (signedInCustomer == nullptr || quantity <= 0) {
             cout << "Please sign in and enter a valid quantity.\n";
             return;
