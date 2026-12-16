@@ -32,6 +32,7 @@ bld/
 [Oo]ut/
 [Ll]og/
 [Ll]ogs/
+build/
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/
@@ -364,3 +365,7 @@ FodyWeavers.xsd
 /Electronics Store Management System/Electronics Store Management System.vcxproj
 /Electronics Store Management System/Electronics Store Management System.vcxproj.filters
 /Electronics Store Management System/Electronics Store Management System.vcxproj
+
+# CLion / CMake
+cmake-build-*/
+.idea/
