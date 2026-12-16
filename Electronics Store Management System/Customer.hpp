@@ -16,22 +16,25 @@ private:
     Cart cart;
 
 public:
-    Customer(const string& name, const string& email)
+    Customer(string& name, string& email)
         : id(to_string(nextId++)), name(name), email(email) {}
 
-    int removeProduct(const string& productId, int quantity) {
-        return cart.removeNode(productId, quantity);
+    string getUserName() {return name;}
+    string getEmail() {return email;}
+
+    bool addProduct(Product& product, int quantity) {
+        return cart.addProduct(product, quantity);
     }
 
-    bool addProduct(const Product& product, int quantity) {
-        return cart.addNode(product, quantity);
+    bool removeProduct(string& productId, int quantity) {
+        return cart.removeProduct(productId, quantity);
     }
 
-    const OrderItem* getCartItems() const {
+    OrderItem* getCartItems() {
         return cart.getItems();
     }
 
-    int getCartItemCount() const {
+    int getCartItemCount() {
         return cart.size();
     }
 

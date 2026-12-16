@@ -3,6 +3,7 @@
 #include <iostream>
 #include <string>
 using namespace std;
+#include "Order.hpp"
 class Product
 {
 private:
@@ -75,6 +76,15 @@ public :
 	void display() const {
 		cout << ProductId << " | " << ProductBrand << " | " << ProductName
 			<< " | " << ProductPrice << " EGP | Stock: " << ProductStock << "Warranty duration in months " << "|" << WarrantyDur << endl;
+	}
+
+	OrderItem* toOrderItem() {
+		OrderItem *item = new OrderItem;
+		item->productId = this->getId();
+		item->productName = this->getProductName();
+		item->unitPrice = this->getProductPrice();
+		item->quantity = -1;
+		return item;
 	}
 };
 #endif

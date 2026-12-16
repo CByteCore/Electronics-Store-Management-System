@@ -15,19 +15,15 @@ private:
     Customer* signedInCustomer;
 
 public:
-    CustomerMenu(HashTable<Product>& productHashTable,
-                 HashTable<Customer>& customerHashTable,
-                 OrderMenu& orderMenu)
-        : cht(customerHashTable),
-          pht(productHashTable),
-          om(orderMenu),
-          signedInCustomer(nullptr) {}
+    CustomerMenu(HashTable<Product>& productHashTable, HashTable<Customer>& customerHashTable, OrderMenu& orderMenu)
+        : cht(customerHashTable), pht(productHashTable), om(orderMenu), signedInCustomer(nullptr) {}
 
-    void registerCustomer(const string& name, const string& email) {
+    void registerCustomer(string& name, string& email) {
+        // TODO: Check if user exists
         cht.insertItem(Customer(name, email));
     }
 
-    bool signIn(const Customer& customer) {
+    bool signIn(Customer& customer) {
         signedInCustomer = cht.searchTable(customer.getId());
         return signedInCustomer != nullptr;
     }
@@ -36,7 +32,7 @@ public:
         pht.printTable();
     }
 
-    void addToCart(const string& productId, int quantity) {
+    void addToCart(string& productId, int quantity) {
         if (signedInCustomer == nullptr) {
             cout << "Please sign in first.\n";
             return;
