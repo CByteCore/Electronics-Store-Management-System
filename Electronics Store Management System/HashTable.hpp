@@ -2,6 +2,7 @@
 #define hashT  
 #include <string>
 #include <iostream>
+class FileHandler;
 
 template <typename T>
 class HashTable {
@@ -263,5 +264,7 @@ public:
 		}
         return false;
     }
+
+    friend class FileHandler;
 };
 #endif /*hashT*/
