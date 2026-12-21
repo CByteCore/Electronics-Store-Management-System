@@ -83,6 +83,7 @@ public:
 
     string getId() const { return adminId; }
     string getUsername() const { return username; }
+    string getPassword() const { return password; }
     bool isLoggedIn() const { return loggedIn; }
 
     void display() const {

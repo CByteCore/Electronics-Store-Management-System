@@ -2,7 +2,7 @@
 #define ADMINPT2_HPP
 #include <iostream>
 #include <string>
-#include "hashtable.hpp"
+#include "HashTable.hpp"
 #include "Product.hpp"
 #include "Customer.hpp"
 #include "Order.hpp"

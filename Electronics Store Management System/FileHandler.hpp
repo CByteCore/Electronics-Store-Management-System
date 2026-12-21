@@ -2,307 +2,379 @@
 #define FILEHANDLER_HPP
 
 #include <fstream>
-#include <sstream>
+#include <iomanip>
 #include <string>
 #include <cctype>
 #include "HashTable.hpp"
 #include "Product.hpp"
+#include "Customer.hpp"
 #include "Order.hpp"
 #include "Admin.hpp"
-using namespace std;
 
 class FileHandler {
-private:
-    string productsFile;
-    string customersFile;
-    string ordersFile;
+public:
+    static constexpr const char* PRODUCTS_FILE = "products.csv";
+    static constexpr const char* CUSTOMERS_FILE = "customers.csv";
+    static constexpr const char* ORDERS_FILE = "orders.csv";
+    static constexpr const char* ADMINS_FILE = "admins.csv";
 
-    // Removes trailing '\r' (Windows CRLF) and outer whitespace
-    static string cleanField(string s) {
-        while (!s.empty() && (s.back() == '\r' || s.back() == '\n')) {
-            s.pop_back();
+    // Call once at program start.
+    //  - products.csv missing -> seeds the 12 default products and saves them
+    //  - admins.csv missing/empty -> creates the default admin (A1 / admin) and saves it
+    //  - customers.csv / orders.csv missing -> start empty (created on first save)
+    // Also moves Customer's static ID counter past the highest loaded customer ID.
+    static void loadAll(HashTable<Product>& products, int& nextProductNumber,
+        HashTable<Customer>& customers, int& nextCustomerNumber,
+        HashTable<Order>& orders, int& nextOrderNumber,
+        HashTable<Admin>& admins) {
+        if (!loadProducts(PRODUCTS_FILE, products, &nextProductNumber)) {
+            products.clear();
+            Admin::loadInitialProducts(products);
+            nextProductNumber = 1013;
+            saveProducts(PRODUCTS_FILE, products);
         }
-        return s;
+        if (!loadCustomers(CUSTOMERS_FILE, customers, &nextCustomerNumber)) {
+            nextCustomerNumber = 1;
+            Customer::setNextId(1);
+        }
+        if (!loadOrders(ORDERS_FILE, orders, &nextOrderNumber)) {
+            nextOrderNumber = 1;
+        }
+        if (!loadAdmins(ADMINS_FILE, admins) || admins.isEmpty()) {
+            admins.insertItem(Admin());
+            saveAdmins(ADMINS_FILE, admins);
+        }
     }
 
-    // Strips commas/newlines so user text doesn't corrupt CSV columns
-    static string sanitizeCsv(string s) {
-        for (char& c : s) {
-            if (c == ',' || c == '\n' || c == '\r') {
-                c = ' ';
+    // Call before exiting.
+    static void saveAll(const HashTable<Product>& products,
+        const HashTable<Customer>& customers,
+        const HashTable<Order>& orders,
+        const HashTable<Admin>& admins) {
+        saveProducts(PRODUCTS_FILE, products);
+        saveCustomers(CUSTOMERS_FILE, customers);
+        saveOrders(ORDERS_FILE, orders);
+        saveAdmins(ADMINS_FILE, admins);
+    }
+
+    static bool saveProducts(const char* path, const HashTable<Product>& pht) {
+        std::ofstream out(path);
+        if (!out.is_open()) return false;
+
+        out << "id,brand,name,price,stock,warranty_months\n";
+        out << std::fixed << std::setprecision(2);
+        if (pht.isEmpty()) return out.good();
+
+        for (int i = 0; i < HashTable<Product>::hashGroups; ++i) {
+            const auto* curr = pht.table[i];
+            while (curr != nullptr) {
+                const Product& p = curr->rowData;
+                out << escapeCsv(p.getId()) << ','
+                    << escapeCsv(p.getBrand()) << ','
+                    << escapeCsv(p.getProductName()) << ','
+                    << p.getProductPrice() << ','
+                    << p.getStock() << ','
+                    << p.getWarrantyDur() << '\n';
+                curr = curr->next;
             }
         }
-        return s;
+        return out.good();
     }
 
-    // Extracts trailing integer from IDs like "P1012" -> 1012, "C1003" -> 1003
-    static int extractNumericId(const string& id) {
+    static bool loadProducts(const char* path,
+        HashTable<Product>& pht,
+        int* nextProductNumber = nullptr,
+        bool clearExisting = true) {
+        std::ifstream in(path);
+        if (!in.is_open()) return false;
+
+        std::string line;
+        bool firstLine = true;
+
+        if (clearExisting) pht.clear();
+        int maxId = 1000;
+
+        while (nextDataRow(in, line, firstLine)) {
+            constexpr int kCols = 6;
+            std::string cols[kCols];
+            if (splitCsvLine(line, cols, kCols) != kCols) continue;
+
+            try {
+                double price = std::stod(cols[3]);
+                int stock = std::stoi(cols[4]);
+                int warranty = std::stoi(cols[5]);
+                if (cols[0].empty() || price < 0.0 || stock < 0 || warranty < 0) continue;
+
+                Product p(cols[2], cols[0], price, stock, cols[1], warranty);
+                pht.insertItem(p);
+
+                int num = extractNumericId(cols[0]);
+                if (num > maxId) maxId = num;
+            }
+            catch (...) {
+                continue;
+            }
+        }
+
+        if (nextProductNumber != nullptr) *nextProductNumber = maxId + 1;
+        return true;
+    }
+
+    // Needs Customer(id, name, email) and Customer::setNextId(int).
+    static bool saveCustomers(const char* path, const HashTable<Customer>& cht) {
+        std::ofstream out(path);
+        if (!out.is_open()) return false;
+
+        out << "id,name,email\n";
+        if (cht.isEmpty()) return out.good();
+
+        for (int i = 0; i < HashTable<Customer>::hashGroups; ++i) {
+            const auto* curr = cht.table[i];
+            while (curr != nullptr) {
+                const Customer& c = curr->rowData;
+                out << escapeCsv(c.getId()) << ','
+                    << escapeCsv(c.getUserName()) << ','
+                    << escapeCsv(c.getEmail()) << '\n';
+                curr = curr->next;
+            }
+        }
+        return out.good();
+    }
+
+    static bool loadCustomers(const char* path,
+        HashTable<Customer>& cht,
+        int* nextCustomerNumber = nullptr,
+        bool clearExisting = true) {
+        std::ifstream in(path);
+        if (!in.is_open()) return false;
+
+        std::string line;
+        bool firstLine = true;
+
+        if (clearExisting) cht.clear();
+        int maxId = 0;
+
+        while (nextDataRow(in, line, firstLine)) {
+            constexpr int kCols = 3;
+            std::string cols[kCols];
+            if (splitCsvLine(line, cols, kCols) != kCols) continue;
+
+            // Add: Customer(const std::string& id, const std::string& name, const std::string& email)
+            cht.insertItem(Customer(cols[0], cols[1], cols[2]));
+
+            int num = extractNumericId(cols[0]);
+            if (num > maxId) maxId = num;
+        }
+
+        if (nextCustomerNumber != nullptr) *nextCustomerNumber = maxId + 1;
+        Customer::setNextId(maxId + 1);   // new customers must not reuse a loaded ID
+        return true;
+    }
+
+    static bool saveOrders(const char* path, const HashTable<Order>& oht) {
+        std::ofstream out(path);
+        if (!out.is_open()) return false;
+
+        out << "order_id,cust_id,product_id,product_name,quantity,unit_price\n";
+        out << std::fixed << std::setprecision(2);
+        if (oht.isEmpty()) return out.good();
+
+        for (int i = 0; i < HashTable<Order>::hashGroups; ++i) {
+            for (const auto* curr = oht.table[i]; curr != nullptr; curr = curr->next) {
+                const Order& ord = curr->rowData;
+                const OrderItem* items = ord.getItems();
+                int count = ord.getItemCount();
+                for (int j = 0; j < count; ++j) {
+                    out << escapeCsv(ord.getId()) << ','
+                        << escapeCsv(ord.getcustId()) << ','
+                        << escapeCsv(items[j].productId) << ','
+                        << escapeCsv(items[j].productName) << ','
+                        << items[j].quantity << ','
+                        << items[j].unitPrice << '\n';
+                }
+            }
+        }
+        return out.good();
+    }
+
+    static bool loadOrders(const char* path,
+        HashTable<Order>& oht,
+        int* nextOrderNumber = nullptr,
+        bool clearExisting = true) {
+        std::ifstream in(path);
+        if (!in.is_open()) return false;
+
+        std::string line;
+        bool firstLine = true;
+
+        if (clearExisting) oht.clear();
+        int maxId = 0;
+
+        while (nextDataRow(in, line, firstLine)) {
+            constexpr int kCols = 6;
+            std::string cols[kCols];
+            if (splitCsvLine(line, cols, kCols) != kCols) continue;
+
+            try {
+                int qty = std::stoi(cols[4]);
+                double price = std::stod(cols[5]);
+                if (cols[0].empty() || cols[1].empty() || cols[2].empty() || qty <= 0 || price < 0.0) continue;
+                OrderItem item{ cols[2], cols[3], qty, price };
+
+                Order* existing = oht.searchTable(cols[0]);
+                if (existing == nullptr) {
+                    oht.insertItem(Order(cols[0], cols[1], &item, 1));
+                }
+                else {
+                    int oldCount = existing->getItemCount();
+                    const OrderItem* oldItems = existing->getItems();
+                    OrderItem* combined = new OrderItem[oldCount + 1];
+                    for (int j = 0; j < oldCount; ++j) combined[j] = oldItems[j];
+                    combined[oldCount] = item;
+                    *existing = Order(cols[0], cols[1], combined, oldCount + 1);
+                    delete[] combined;
+                }
+
+                int num = extractNumericId(cols[0]);
+                if (num > maxId) maxId = num;
+            }
+            catch (...) {
+                continue;
+            }
+        }
+
+        if (nextOrderNumber != nullptr) *nextOrderNumber = maxId + 1;
+        return true;
+    }
+
+    static bool saveAdmins(const char* path, const HashTable<Admin>& aht) {
+        std::ofstream out(path);
+        if (!out.is_open()) return false;
+
+        out << "id,username,password\n";
+        if (aht.isEmpty()) return out.good();
+
+        for (int i = 0; i < HashTable<Admin>::hashGroups; ++i) {
+            const auto* curr = aht.table[i];
+            while (curr != nullptr) {
+                const Admin& a = curr->rowData;
+                out << escapeCsv(a.getId()) << ','
+                    << escapeCsv(a.getUsername()) << ','
+                    << escapeCsv(a.getPassword()) << '\n';
+                curr = curr->next;
+            }
+        }
+        return out.good();
+    }
+
+    static bool loadAdmins(const char* path,
+        HashTable<Admin>& aht,
+        bool clearExisting = true) {
+        std::ifstream in(path);
+        if (!in.is_open()) return false;
+
+        std::string line;
+        bool firstLine = true;
+
+        if (clearExisting) aht.clear();
+
+        while (nextDataRow(in, line, firstLine)) {
+            constexpr int kCols = 3;
+            std::string cols[kCols];
+            if (splitCsvLine(line, cols, kCols) != kCols) continue;
+
+            aht.insertItem(Admin(cols[0], cols[1], cols[2]));
+        }
+        return true;
+    }
+
+private:
+    static std::string escapeCsv(const std::string& value) {
+        if (value.find_first_of(",\"\n\r") == std::string::npos) return value;
+
+        std::string escaped = "\"";
+        for (size_t i = 0; i < value.size(); ++i) {
+            if (value[i] == '"') escaped += "\"\"";
+            else escaped += value[i];
+        }
+        escaped += '"';
+        return escaped;
+    }
+
+    static bool nextDataRow(std::ifstream& in, std::string& line, bool& firstLine) {
+        while (std::getline(in, line)) {
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            if (line.empty()) continue;
+
+            if (firstLine) {
+                firstLine = false;
+                if (line.compare(0, 3, "\xEF\xBB\xBF") == 0) line.erase(0, 3);
+                if (isHeaderRow(line)) continue;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    static bool isHeaderRow(const std::string& line) {
+        std::string first = line.substr(0, line.find(','));
+        std::string key;
+        for (size_t i = 0; i < first.size(); ++i) {
+            if (first[i] != '_') key += static_cast<char>(std::tolower(static_cast<unsigned char>(first[i])));
+        }
+        return key == "id" || key == "productid" || key == "customerid" ||
+            key == "orderid" || key == "adminid";
+    }
+
+    // Returns the TOTAL number of fields in the line (stores at most maxCols of them),
+    // so callers can reject rows with too few OR too many columns.
+    static int splitCsvLine(const std::string& line, std::string outCols[], int maxCols) {
+        int count = 0;
+        std::string current;
+        bool inQuotes = false;
+
+        for (size_t i = 0; i < line.size(); ++i) {
+            char c = line[i];
+            if (c == '"') {
+                if (inQuotes && i + 1 < line.size() && line[i + 1] == '"') {
+                    current += '"';
+                    ++i;
+                }
+                else {
+                    inQuotes = !inQuotes;
+                }
+            }
+            else if (c == ',' && !inQuotes) {
+                if (count < maxCols) outCols[count] = current;
+                ++count;
+                current.clear();
+            }
+            else {
+                current += c;
+            }
+        }
+        if (count < maxCols) outCols[count] = current;
+        return count + 1;
+    }
+
+    static int extractNumericId(const std::string& id) {
         size_t i = 0;
-        while (i < id.size() && !isdigit(static_cast<unsigned char>(id[i]))) {
+        while (i < id.size() && !std::isdigit(static_cast<unsigned char>(id[i]))) {
             ++i;
         }
         if (i == id.size()) return 0;
+
+        size_t end = i;
+        while (end < id.size() && std::isdigit(static_cast<unsigned char>(id[end]))) {
+            ++end;
+        }
         try {
-            return stoi(id.substr(i));
+            return std::stoi(id.substr(i, end - i));
         }
         catch (...) {
             return 0;
         }
     }
-
-public:
-    FileHandler(const string& prodPath = "products.csv",
-        const string& custPath = "customers.csv",
-        const string& ordPath = "orders.csv")
-        : productsFile(prodPath),
-        customersFile(custPath),
-        ordersFile(ordPath) {}
-
-    /*--------------------------PRODUCTS--------------------------*/
-	bool saveProducts(const HashTable<Product>& products) const {
-    	ofstream out(productsFile, ios::out | ios::trunc);
-        if (!out.is_open()) return false;
-
-        out << "productId,brand,name,price,stock,warrantyMonths\n";
-        for (int i = 0; i < HashTable<Product>::hashGroups; i++) {
-			const auto* cur = products.table[i];
-            while (cur !=  nullptr) {
-				const Product& p = cur->rowData;
-				out << sanitizeCsv(p.getId()) << ','
-					<< sanitizeCsv(p.getBrand()) << ','
-					<< sanitizeCsv(p.getProductName()) << ','
-					<< p.getProductPrice() << ','
-					<< p.getStock() << ','
-					<< p.getWarrantyDur() << '\n';
-				cur = cur->next;
-			}
-		}
-    	return true;
-    }
-
-    bool loadProducts(HashTable<Product>& products, int& nextProductNumber) const {
-        ifstream in(productsFile);
-        if (!in.is_open()) return false;
-
-        products.clear();
-        int maxId = 1000;
-        string line;
-        bool firstLine = true;
-
-        while (getline(in, line)) {
-            line = cleanField(line);
-            if (line.empty()) continue;
-
-            if (firstLine) {
-                firstLine = false;
-                if (line.rfind("productId,", 0) == 0) continue; // skip header
-            }
-
-            stringstream ss(line);
-            string id, brand, name, priceStr, stockStr, warrantyStr;
-
-            if (!getline(ss, id, ',') ||
-                !getline(ss, brand, ',') ||
-                !getline(ss, name, ',') ||
-                !getline(ss, priceStr, ',') ||
-                !getline(ss, stockStr, ',') ||
-                !getline(ss, warrantyStr, ',')) {
-                continue;
-            }
-
-            try {
-                double price = stod(priceStr);
-                int stock = stoi(stockStr);
-                int warranty = stoi(warrantyStr);
-
-                products.insertItem(Product(name, id, price, stock, brand, warranty));
-
-                int num = extractNumericId(id);
-                if (num > maxId) maxId = num;
-            }
-            catch (...) {
-                continue;
-            }
-        }
-
-        nextProductNumber = maxId + 1;
-        return true;
-    }
-
-    // ==================== CUSTOMERS ====================
-    template <typename CustomerT>
-    bool saveCustomers(const HashTable<CustomerT>& customers) const {
-        ofstream out(customersFile, ios::out | ios::trunc);
-        if (!out.is_open()) return false;
-
-        out << "customerId,name,email,password\n";
-        for (int i = 0; i < HashTable<CustomerT>::hashGroups; i++) {
-			const auto* cur = customers.table[i];
-            while (cur != nullptr) {
-                const CustomerT& c = cur->rowData;
-                out << sanitizeCsv(c.getId()) << ','
-                    << sanitizeCsv(c.getName()) << ','
-                    << sanitizeCsv(c.getEmail()) << ','
-                    << sanitizeCsv(c.getPassword()) << '\n';
-                cur = cur->next;
-            }
-        }
-        return true;
-    }
-
-    template <typename CustomerT>
-    bool loadCustomers(HashTable<CustomerT>& customers, int& nextCustomerNumber) const {
-        ifstream in(customersFile);
-        if (!in.is_open()) return false;
-
-        customers.clear();
-        int maxId = 1000;
-        string line;
-        bool firstLine = true;
-
-        while (getline(in, line)) {
-            line = cleanField(line);
-            if (line.empty()) continue;
-
-            if (firstLine) {
-                firstLine = false;
-                if (line.rfind("customerId,", 0) == 0) continue; // skip header
-            }
-
-            stringstream ss(line);
-            string id, name, email, password;
-
-            if (!getline(ss, id, ',') ||
-                !getline(ss, name, ',') ||
-                !getline(ss, email, ',') ||
-                !getline(ss, password, ',')) {
-                continue;
-            }
-
-            customers.insertItem(CustomerT(id, name, email, password));
-
-            int num = extractNumericId(id);
-            if (num > maxId) maxId = num;
-        }
-
-        nextCustomerNumber = maxId + 1;
-        return true;
-    }
-
-    // ==================== ORDERS ====================
-    // One CSV row per OrderItem; rows with the same orderId are merged into one Order
-    bool saveOrders(const HashTable<Order>& orders) const {
-        ofstream out(ordersFile, ios::out | ios::trunc);
-        if (!out.is_open()) return false;
-
-        out << "orderId,custId,productId,productName,quantity,unitPrice\n";
-        for (int i = 0; i < HashTable<Order>::hashGroups; i++) {
-            const auto* cur = orders.table[i];
-            while (cur != nullptr) {
-                const Order& ord = cur->rowData;
-                const OrderItem* items = ord.getItems();
-                int count = ord.getItemCount();
-                for (int j = 0; j < count; ++j) {
-                out << sanitizeCsv(ord.getId()) << ','
-                    << sanitizeCsv(ord.getcustId()) << ','
-                    << sanitizeCsv(items[j].productId) << ','
-                    << sanitizeCsv(items[j].productName) << ','
-                    << items[j].quantity << ','
-                    << items[j].unitPrice << '\n';
-                }
-                cur = cur->next;
-            }
-        }
-        return true;
-    }
-
-    bool loadOrders(HashTable<Order>& orders, int& nextOrderNumber) const {
-        ifstream in(ordersFile);
-        if (!in.is_open()) return false;
-
-        orders.clear();
-        int maxId = 0;
-        string line;
-        bool firstLine = true;
-
-        while (getline(in, line)) {
-            line = cleanField(line);
-            if (line.empty()) continue;
-
-            if (firstLine) {
-                firstLine = false;
-                if (line.rfind("orderId,", 0) == 0) continue; // skip header
-            }
-
-            stringstream ss(line);
-            string orderId, custId, prodId, prodName, qtyStr, priceStr;
-
-            if (!getline(ss, orderId, ',') ||
-                !getline(ss, custId, ',') ||
-                !getline(ss, prodId, ',') ||
-                !getline(ss, prodName, ',') ||
-                !getline(ss, qtyStr, ',') ||
-                !getline(ss, priceStr, ',')) {
-                continue;
-            }
-
-            try {
-                int qty = stoi(qtyStr);
-                double price = stod(priceStr);
-                OrderItem newItem{ prodId, prodName, qty, price };
-
-                Order* existing = orders.searchTable(orderId);
-                if (existing == nullptr) {
-                    orders.insertItem(Order(orderId, custId, &newItem, 1));
-                }
-                else {
-                    // Append item to an existing multi-item order
-                    int oldCount = existing->getItemCount();
-                    const OrderItem* oldItems = existing->getItems();
-                    OrderItem* combined = new OrderItem[oldCount + 1];
-                    for (int i = 0; i < oldCount; ++i) {
-                        combined[i] = oldItems[i];
-                    }
-                    combined[oldCount] = newItem;
-                    *existing = Order(orderId, custId, combined, oldCount + 1);
-                    delete[] combined;
-                }
-
-                int num = extractNumericId(orderId);
-                if (num > maxId) maxId = num;
-            }
-            catch (...) {
-                continue;
-            }
-        }
-
-        nextOrderNumber = maxId + 1;
-        return true;
-    }
-
-    // ==================== CONVENIENCE WRAPPERS ====================
-    template <typename CustomerT>
-    void loadAll(HashTable<Product>& products, int& nextProductNumber,
-        HashTable<CustomerT>& customers, int& nextCustomerNumber,
-        HashTable<Order>& orders, int& nextOrderNumber) const {
-        if (!loadProducts(products, nextProductNumber)) {
-            // First-run fallback: seed the 12 default products from Admin
-            Admin::loadInitialProducts(products);
-            nextProductNumber = 1013;
-            saveProducts(products);
-        }
-        loadCustomers(customers, nextCustomerNumber);
-        loadOrders(orders, nextOrderNumber);
-    }
-
-    template <typename CustomerT>
-    void saveAll(const HashTable<Product>& products,
-        const HashTable<CustomerT>& customers,
-        const HashTable<Order>& orders) const {
-        saveProducts(products);
-        saveCustomers(customers);
-        saveOrders(orders);
-    }
 };
 
-#endif /*FileHandler*/
+#endif

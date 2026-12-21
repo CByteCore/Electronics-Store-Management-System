@@ -19,6 +19,9 @@ public:
     Customer(string& name, string& email)
         : id(to_string(nextId++)), name(name), email(email) {}
 
+    Customer(const string& id, const string& name, const string& email)
+        : id(id), name(name), email(email) {}
+
     const string& getUserName() const {return name;}
     const string& getEmail() const {return email;}
 
@@ -26,7 +29,7 @@ public:
         return cart.addProduct(product, quantity);
     }
 
-    bool removeProduct(string& productId, int quantity) {
+    int removeProduct(string& productId, int quantity) {
         return cart.removeProduct(productId, quantity);
     }
 
@@ -44,6 +47,10 @@ public:
 
     string getId() const {
         return id;
+    }
+
+    static void setNextId(int n) {
+        nextId = n; 
     }
 };
 

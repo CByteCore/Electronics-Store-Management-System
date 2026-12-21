@@ -42,19 +42,6 @@ private:
         }
     }
 
-    static double readValidDouble(const string& prompt, double minValue) {
-        double value;
-        while (true) {
-            cout << prompt;
-            if (cin >> value && value >= minValue) {
-                clearInputStream();
-                return value;
-            }
-            cout << "Invalid input. Please enter a number >= " << minValue << ".\n";
-            clearInputStream();
-        }
-    }
-
     string generateOrderId() {
         if (nextOrderNumber < 1) {
             nextOrderNumber = 1;
@@ -74,8 +61,8 @@ public:
 
     // Programmatic helper so CustomerMenu / checkout can record an order directly
     string addOrder(const string& custId,
-                    const OrderItem* items,
-                    int itemCount) {
+        const OrderItem* items,
+        int itemCount) {
         if (custId.empty() || items == nullptr || itemCount <= 0) {
             return "";
         }
@@ -95,46 +82,12 @@ public:
     }
 
     string addOrder(const string& custId,
-                    const string& productId,
-                    const string& productName,
-                    int amt,
-                    double price) {
-        OrderItem item = {productId, productName, amt, price};
+        const string& productId,
+        const string& productName,
+        int amt,
+        double price) {
+        OrderItem item = { productId, productName, amt, price };
         return addOrder(custId, &item, 1);
-    }
-
-    void placeOrderInteractive() {
-        cout << "\n--- Place New Order ---\n";
-        string custId = readNonEmptyLine("Enter Customer ID: ");
-        OrderItem* items = nullptr;
-        int itemCount = 0;
-        char addAnother = 'y';
-        while (addAnother == 'y' || addAnother == 'Y') {
-            OrderItem* expandedItems = new OrderItem[itemCount + 1];
-            for (int i = 0; i < itemCount; ++i) {
-                expandedItems[i] = items[i];
-            }
-            delete[] items;
-            items = expandedItems;
-
-            OrderItem& item = items[itemCount++];
-            item.productId = readNonEmptyLine("Enter Product ID: ");
-            item.productName = readNonEmptyLine("Enter Product Name: ");
-            item.quantity = readValidInt("Enter Quantity: ", 1);
-            item.unitPrice = readValidDouble("Enter Unit Price (EGP): ", 0.0);
-
-            cout << "Add another product? (y/n): ";
-            cin >> addAnother;
-            clearInputStream();
-        }
-
-        string orderId = addOrder(custId, items, itemCount);
-        delete[] items;
-        if (!orderId.empty()) {
-            cout << "Order placed successfully! Assigned Order ID: " << orderId << "\n";
-        } else {
-            cout << "Failed to place order.\n";
-        }
     }
 
     bool removeOrder(const string& orderId) {
@@ -150,7 +103,8 @@ public:
         string orderId = readNonEmptyLine("Enter Order ID to remove: ");
         if (oht.removeItem(orderId)) {
             cout << "Order '" << orderId << "' removed successfully.\n";
-        } else {
+        }
+        else {
             cout << "Order '" << orderId << "' not found.\n";
         }
     }
@@ -169,7 +123,8 @@ public:
         Order* found = oht.searchTable(orderId);
         if (found != nullptr) {
             found->display();
-        } else {
+        }
+        else {
             cout << "Order '" << orderId << "' not found.\n";
         }
     }
@@ -198,55 +153,37 @@ public:
         return oht.orderAmt(custId);
     }
 
-    void runMenu() {
+    // Admin-side order management (customers use displayReceipt via CustomerMenu::viewMyOrders)
+    void runAdminMenu() {
         bool running = true;
         while (running) {
             cout << "\n==============================\n";
-            cout << "          ORDER MENU\n";
+            cout << "       ORDER MANAGEMENT\n";
             cout << "==============================\n";
-            cout << "1. Place New Order\n";
-            cout << "2. Search Order by ID\n";
-            cout << "3. Cancel / Remove Order\n";
-            cout << "4. Display All Ongoing Orders\n";
-            cout << "5. Display Customer Receipt\n";
-            cout << "6. Customer Order Count\n";
-            cout << "7. Back to Main Menu\n";
+            cout << "1. Search order by ID\n";
+            cout << "2. Display all ongoing orders\n";
+            cout << "3. Cancel / remove order\n";
+            cout << "4. Back\n";
             cout << "==============================\n";
 
-            int choice = readValidInt("Enter your choice (1-7): ", 1);
+            int choice = readValidInt("Enter your choice (1-4): ", 1);
 
             switch (choice) {
-                case 1:
-                    placeOrderInteractive();
-                    break;
-                case 2:
-                    searchOrderInteractive();
-                    break;
-                case 3:
-                    cancelOrderInteractive();
-                    break;
-                case 4:
-                    displayAllOrders();
-                    break;
-                case 5: {
-                    string custId = readNonEmptyLine("Enter Customer ID: ");
-                    displayReceipt(custId);
-                    break;
-                }
-                case 6: {
-                    string custId = readNonEmptyLine("Enter Customer ID: ");
-                    int count = getCustomerOrderCount(custId);
-                    cout << "Customer '" << custId << "' has " << count
-                         << (count == 1 ? " order.\n" : " orders.\n");
-                    break;
-                }
-                case 7:
-                    running = false;
-                    cout << "Returning to main menu...\n";
-                    break;
-                default:
-                    cout << "Invalid choice. Please select between 1 and 7.\n";
-                    break;
+            case 1:
+                searchOrderInteractive();
+                break;
+            case 2:
+                displayAllOrders();
+                break;
+            case 3:
+                cancelOrderInteractive();
+                break;
+            case 4:
+                running = false;
+                break;
+            default:
+                cout << "Invalid choice. Please select between 1 and 4.\n";
+                break;
             }
         }
     }

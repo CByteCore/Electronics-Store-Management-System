@@ -64,11 +64,11 @@ public:
         return true;
     }
 
-    bool removeProduct(string& productId, int quantity) {
+    int removeProduct(string& productId, int quantity) {
         // Invalid quantity
         if (quantity <= 0) {
             cout << "Quantity must be greater than zero.\n";
-            return false;
+            return 0;
         }
 
         Node* prev = nullptr;
@@ -81,8 +81,10 @@ public:
             // Removing fewer than in cart: just decrease its quantity
             if (quantity < item->quantity) {
                 item->quantity -= quantity;
-                return true;
+                return quantity;
             }
+
+            int removed = item->quantity;
 
             // Removing all (or more): unlink the node
             if (prev == nullptr) {
@@ -97,11 +99,11 @@ public:
             delete item;
             delete current;
             itemCount--;
-            return true;
+            return removed;
         }
 
         cout << "Product not found in cart.\n";
-        return false;
+        return 0;
     }
 
     OrderItem* getItems() {

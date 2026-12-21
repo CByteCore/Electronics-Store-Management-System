@@ -256,7 +256,7 @@ public:
 			if (table[i] == nullptr) continue;
 			Node* current = table[i];
 			while (current != nullptr) {
-				if (current->rowData.getName() == name || current->rowData.getEmail() == email) {
+				if (current->rowData.getUserName() == name || current->rowData.getEmail() == email) {
 					return true;
 				}
 				current = current->next;

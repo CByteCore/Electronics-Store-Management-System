@@ -23,9 +23,13 @@ public:
         cht.insertItem(Customer(name, email));
     }
 
-    bool signIn(const Customer& customer) {
-        signedInCustomer = cht.searchTable(customer.getId());
+    bool signIn(const string& customerId) {
+        signedInCustomer = cht.searchTable(customerId);
         return signedInCustomer != nullptr;
+    }
+
+    bool signIn(const Customer& customer) {
+        return signIn(customer.getId());
     }
 
     void displayProducts() {
@@ -65,6 +69,12 @@ public:
             return;
         }
 
+        int count = signedInCustomer->getCartItemCount();
+        if (count == 0) {
+            cout << "Your cart is empty.\n";
+            return;
+        }
+
         const OrderItem* items = signedInCustomer->getCartItems();
         double total = 0.0;
         for (int i = 0; i < signedInCustomer->getCartItemCount(); ++i) {
@@ -75,6 +85,7 @@ public:
             total += items[i].getTotal();
         }
         cout << "Cart Total: " << total << " EGP\n";
+        delete[] items;
     }
 
     void checkout() {
@@ -82,25 +93,16 @@ public:
             cout << "Please sign in first.\n";
             return;
         }
-        if (signedInCustomer->getCartItemCount() == 0) {
+        int count = signedInCustomer->getCartItemCount();
+        if (count == 0) {
             cout << "Your cart is empty.\n";
             return;
         }
 
-        const OrderItem *products = signedInCustomer->getCartItems();
-        for (int i = 0; i < signedInCustomer->getCartItemCount(); i++) {
-            const OrderItem cartItem = products[i];
-            Product *product = pht.searchTable(cartItem.productId);
-            
-            if (cartItem.quantity > product->getStock()) {
-            cout << "Insufficient stock.\n";
-            return;
-        }}
-        
-        string orderId = om.addOrder(
-            signedInCustomer->getId(),
-            signedInCustomer->getCartItems(),
-            signedInCustomer->getCartItemCount());
+        OrderItem* items = signedInCustomer->getCartItems();
+        string orderId = om.addOrder(signedInCustomer->getId(), items, count);
+        delete[] items;
+
         if (orderId.empty()) {
             cout << "Could not place order; your cart has been kept.\n";
             return;
@@ -112,14 +114,14 @@ public:
     }
 
     void returnProduct(string& productId, int quantity) {
-        if (signedInCustomer == nullptr || quantity <= 0) {
-            cout << "Please sign in and enter a valid quantity.\n";
+        if (signedInCustomer == nullptr) {
+            cout << "Please sign in first.\n";
             return;
         }
 
+
         int returnedQuantity = signedInCustomer->removeProduct(productId, quantity);
         if (returnedQuantity == 0) {
-            cout << "Product not found in cart.\n";
             return;
         }
 
@@ -129,7 +131,31 @@ public:
         }
     }
 
+    // The signed-in customer's own past orders
+    void viewMyOrders() {
+        if (signedInCustomer == nullptr) {
+            cout << "Please sign in first.\n";
+            return;
+        }
+        om.displayReceipt(signedInCustomer->getId());
+    }
+
+    // Anything still in the cart goes back to stock (otherwise that stock would be lost on save)
     void logOut() {
+        if (signedInCustomer != nullptr) {
+            int count = signedInCustomer->getCartItemCount();
+            if (count > 0) {
+                OrderItem* items = signedInCustomer->getCartItems();
+                for (int i = 0; i < count; ++i) {
+                    Product* product = pht.searchTable(items[i].productId);
+                    if (product != nullptr) {
+                        product->setProductStock(product->getStock() + items[i].quantity);
+                    }
+                }
+                delete[] items;
+                signedInCustomer->clearCart();
+            }
+        }
         signedInCustomer = nullptr;
     }
 };

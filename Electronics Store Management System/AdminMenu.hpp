@@ -2,61 +2,67 @@
 #define ADMINMENU_HPP
 
 #include <iostream>
+#include "Admin.hpp"
 #include "adminpt2.hpp"
+#include "OrderMenu.hpp"
 using namespace std;
 
 namespace admin_pt2 {
 
-    template <typename ProductT, typename CustomerT, typename OrderT>
-    inline void runAdminPt2Menu(HashTable<ProductT>& products,
-                                HashTable<CustomerT>& customers,
-                                const HashTable<OrderT>& orders,
-                                int& nextProductNumber,
-                                bool& isLoggedIn) {
-        while (isLoggedIn) {
+    inline void runAdminPt2Menu(Admin& admin,
+        HashTable<Product>& products,
+        HashTable<Customer>& customers,
+        OrderMenu& orderMenu,
+        int& nextProductNumber) {
+        if (!admin.isLoggedIn() && !admin.signIn()) {
+            cout << "Too many failed attempts. Returning to main menu...\n";
+            return;
+        }
+
+        while (admin.isLoggedIn()) {
             cout << "\n==============================\n";
-            cout << "     ADMIN MENU\n";
+            cout << "          ADMIN MENU\n";
             cout << "==============================\n";
-            cout << "1. Sign in\n";
-            cout << "2. Display products\n"
-            cout << "3. Adjust product\n"
-            cout << "4. Delete product\n"
-            cout << "5. Add New Product\n";
-            cout << "6. Low-Stock Report\n";
-            cout << "7. Customer Order Report\n";
-            cout << "8. Log Out\n";
+            cout << "1. Display products\n";
+            cout << "2. Adjust product\n";
+            cout << "3. Delete product\n";
+            cout << "4. Add new product\n";
+            cout << "5. Low-stock report\n";
+            cout << "6. Customer order report\n";
+            cout << "7. Manage orders\n";
+            cout << "8. Log out\n";
             cout << "==============================\n";
 
-            int choice = readValidInt("Enter your choice (1-4): ", 1);
+            int choice = readValidInt("Enter your choice (1-8): ", 1);
 
             switch (choice) {
-                case 1:
-                    adminLogin();
-                    break;
-                case 2:
-                    displayProducts(products);
-                    break;
-                case 3:
-                    adjustProduct();
-                    break;
-                case 4:
-                    deleteProduct();
-                    break;
-                case 5:
-                    addProduct(products, nextProductNumber);
-                    break;
-                case 6:
-                    lowStockReport(products);
-                    break;
-                case 7:
-                    customerOrderReport(customers, orders);
-                    break;
-                case 8:
-                    adminLogout(isLoggedIn);
-                    break;
-                default:
-                    cout << "Invalid choice. Please select between 1 and 4.\n";
-                    break;
+            case 1:
+                admin.displayProducts(products);
+                break;
+            case 2:
+                admin.adjustProduct(products);
+                break;
+            case 3:
+                admin.deleteProduct(products);
+                break;
+            case 4:
+                addProduct(products, nextProductNumber);
+                break;
+            case 5:
+                lowStockReport(products);
+                break;
+            case 6:
+                customerOrderReport(customers, orderMenu.getOrders());
+                break;
+            case 7:
+                orderMenu.runAdminMenu();
+                break;
+            case 8:
+                admin.logout();
+                break;
+            default:
+                cout << "Invalid choice. Please select between 1 and 8.\n";
+                break;
             }
         }
     }

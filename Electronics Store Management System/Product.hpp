@@ -75,7 +75,7 @@ public :
 
 	void display() const {
 		cout << ProductId << " | " << ProductBrand << " | " << ProductName
-			<< " | " << ProductPrice << " EGP | Stock: " << ProductStock << "Warranty duration in months " << "|" << WarrantyDur << endl;
+			<< " | " << ProductPrice << " EGP | Stock: " << ProductStock << " | Warranty duration in months: " << WarrantyDur << endl;
 	}
 
 	OrderItem* toOrderItem() {

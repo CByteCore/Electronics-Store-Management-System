@@ -1,7 +1,14 @@
-// Electronics Store Management System.cpp : This file contains the 'main' function. Program execution begins and ends there.
-//
-
 #include <iostream>
+#include "HashTable.hpp"
+#include "Product.hpp"
+#include "Customer.hpp"
+#include "Order.hpp"
+#include "Admin.hpp"
+#include "OrderMenu.hpp"
+#include "CustomerMenu.hpp"
+#include "AdminMenu.hpp"
+#include "FileHandler.hpp"
+using namespace std;
 
 int main()
 {
