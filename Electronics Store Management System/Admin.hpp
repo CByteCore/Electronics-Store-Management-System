@@ -96,11 +96,11 @@ public:
         products.insertItem(Product("Headphones", "P1003", 19.0, 26, "JoyRoom", 6));
         products.insertItem(Product("Bluetooth Speaker", "P1004", 22.0, 9, "JoyRoom", 3));
         products.insertItem(Product("Printer", "P1005", 25.0, 16, "Canon", 6));
-        products.insertItem(Product("Tablet", "P1006", 28.0, 23, "APPLE", 12));
-        products.insertItem(Product("Router", "P1007", 31.0, 6, "WE", 6));
-        products.insertItem(Product("Monitor", "P1008", 34.0, 13, "DELL", 12));
+        products.insertItem(Product("Tablet", "P1006", 28.0, 23, "Apple", 12));
+        products.insertItem(Product("Router", "P1007", 31.0, 6, "We", 6));
+        products.insertItem(Product("Monitor", "P1008", 34.0, 13, "Dell", 12));
         products.insertItem(Product("Projector", "P1009", 37.0, 20, "Sony", 6));
-        products.insertItem(Product("Game Console", "P1010", 40.0, 27, "XBOX", 24));
+        products.insertItem(Product("Game Console", "P1010", 40.0, 27, "Xbox", 24));
         products.insertItem(Product("Keyboard", "P1011", 43.0, 10, "Logitech", 3));
         products.insertItem(Product("Power bank", "P1012", 46.0, 17, "Anker", 3));
     }
