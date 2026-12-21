@@ -33,7 +33,7 @@ public:
     }
 
     void displayProducts() {
-        pht.printTable();
+        pht.printInStock();
     }
 
     void addToCart(const string& productId, int quantity) {
@@ -139,6 +139,15 @@ public:
         }
         om.displayReceipt(signedInCustomer->getId());
     }
+
+	void searchBrand(const string& brand) {
+        cout << "\n--- Products by Brand (" << brand << ") ---\n";
+        if (pht.isEmpty()) {
+            cout << "No products available.\n";
+            return;
+        }
+		pht.printByBrand(brand);
+	}
 
     // Anything still in the cart goes back to stock (otherwise that stock would be lost on save)
     void logOut() {

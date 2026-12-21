@@ -17,7 +17,7 @@ private:
 
 public:
     Customer(string& name, string& email)
-        : id(to_string(nextId++)), name(name), email(email) {}
+        : id("C" + to_string(nextId++)), name(name), email(email) {}
 
     Customer(const string& id, const string& name, const string& email)
         : id(id), name(name), email(email) {}

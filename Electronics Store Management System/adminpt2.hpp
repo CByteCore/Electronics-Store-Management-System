@@ -55,6 +55,17 @@ namespace admin_pt2 {
     }
 
     template <typename ProductT>
+    inline void searchByBrand(const HashTable<ProductT>& products) {
+        cout << "\n--- Search Products by Brand ---\n";
+        if (products.isEmpty()) {
+            cout << "No products available in the system.\n";
+            return;
+        }
+        string brand = readNonEmptyLine("Enter brand name: ");
+        products.printByBrand(brand);
+    }
+
+    template <typename ProductT>
     inline string generateProductId(HashTable<ProductT>& products,
                                     int& nextProductNumber,
                                     const string& prefix = "P") {

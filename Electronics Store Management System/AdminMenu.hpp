@@ -30,10 +30,11 @@ namespace admin_pt2 {
             cout << "5. Low-stock report\n";
             cout << "6. Customer order report\n";
             cout << "7. Manage orders\n";
-            cout << "8. Log out\n";
+			cout << "8. Search products by brand\n";
+            cout << "9. Log out\n";
             cout << "==============================\n";
 
-            int choice = readValidInt("Enter your choice (1-8): ", 1);
+            int choice = readValidInt("Enter your choice (1-9): ", 1);
 
             switch (choice) {
             case 1:
@@ -58,10 +59,13 @@ namespace admin_pt2 {
                 orderMenu.runAdminMenu();
                 break;
             case 8:
+                searchByBrand(products);
+                break;
+            case 9:
                 admin.logout();
                 break;
             default:
-                cout << "Invalid choice. Please select between 1 and 8.\n";
+                cout << "Invalid choice. Please select between 1 and 9.\n";
                 break;
             }
         }
