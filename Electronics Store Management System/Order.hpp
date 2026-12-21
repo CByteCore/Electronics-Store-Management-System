@@ -5,15 +5,23 @@
 #include <string>
 using namespace std;
 
-struct OrderItem {
+class OrderItem {
+public:
     string productId;
     string productName;
-    int quantity;
-    double unitPrice;
+    int quantity = 0;
+    double unitPrice = 0;
 
     double getTotal() const {
         return quantity * unitPrice;
     }
+
+    OrderItem() {};
+
+    OrderItem(const string& id, const string& name, int qty, double price)
+        : productId(id), productName(name), quantity(qty), unitPrice(price) {}
+
+    OrderItem(OrderItem& other) : productId(other.productId), productName(other.productName), quantity(other.quantity), unitPrice(other.unitPrice) {};
 };
 
 class Order {

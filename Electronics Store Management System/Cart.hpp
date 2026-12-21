@@ -16,9 +16,9 @@ private:
             item->quantity = q;
         }
 
-        Node(Node& other) : item(other.getCartItem()), next(nullptr) {}
+        Node(Node& other) : item(new OrderItem(*other.getCartItem())), next(nullptr) {}
 
-        ~Node() {item = nullptr; next = nullptr;}
+        ~Node() {delete item; next = nullptr;}
 
         OrderItem* getCartItem() {return item;}
         Node* getNext() {return next;}
@@ -48,16 +48,7 @@ public:
     }
 
     ~Cart() {
-        if (head == nullptr) return;
-        Node *prev = head;
-        Node *curr = head->getNext();
-
-        for (int i = 0; i < (itemCount - 1); i++) {
-            delete prev;
-            prev = curr;
-            curr = curr->getNext();
-        }
-        delete tail;
+        clear();
     }
 
 
