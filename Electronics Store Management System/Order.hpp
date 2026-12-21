@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <string>
+#include <iomanip>
 using namespace std;
 
 struct OrderItem {
@@ -128,7 +129,7 @@ public:
     }
 
     void display() const {
-        cout << orderId << " | Customer: " << custId << '\n';
+        cout <<"OrderID: " << orderId << " | CustomerID: " << custId << '\n';
         for (int i = 0; i < itemCount; ++i) {
             cout << "  Product: " << items[i].productName << " (" << items[i].productId << ")"
                  << " | Qty: " << items[i].quantity

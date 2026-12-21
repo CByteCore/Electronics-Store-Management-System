@@ -160,7 +160,8 @@ public:
 
         for (int i = 0; i < hashGroups; i++) {
             if (table[i] == nullptr) continue; //skip to the next i of the loop if bucket is empty
-            std::cout << "---Bucket " << i << " ---\n";
+            //std::cout << "---Bucket " << i << " ---\n";
+			std::cout << "----------------------------------------------------------------------------------------------\n";
             Node* current = table[i];
             while (current != nullptr) {
                 current->rowData.display();
@@ -185,18 +186,21 @@ public:
     }
 
     //call only using product hashtables
-    void printByBrand(const std::string& brand) const {
-        if (isEmpty()) return;
+    bool printByBrand(const std::string& brand) const {
+        bool found = false;
+        if (isEmpty()) return false;
         for (int i = 0; i < hashGroups; i++) {
             if (table[i] == nullptr) continue;
             Node* current = table[i];
             while (current != nullptr) {
                 if (current->rowData.getBrand() == brand) {
                     current->rowData.display();
+					found = true;
                 }
                 current = current->next;
             }
         }
+        return found;
     }
 
     //call only using product hashtables

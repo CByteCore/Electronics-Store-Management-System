@@ -19,8 +19,18 @@ public:
         : cht(customerHashTable), pht(productHashTable), om(orderMenu), signedInCustomer(nullptr) {}
 
     void registerCustomer(string& name, string& email) {
-        // TODO: Check if user exists
-        cht.insertItem(Customer(name, email));
+        if (cht.userExists(name, email)) {
+            cout << "A customer with this name or email already exists.\n";
+            return;
+        }
+        Customer customer(name, email);
+        string id = customer.getId();
+        if (cht.insertItem(customer)) {
+            cout << "Registered successfully! Your Customer ID is: " << id << "\n";
+        }
+        else {
+            cout << "Registration failed.\n";
+        }
     }
 
     bool signIn(const string& customerId) {
@@ -113,7 +123,7 @@ public:
         signedInCustomer->clearCart();
     }
 
-    void returnProduct(string& productId, int quantity) {
+    void returnProduct(const string& productId, int quantity) {
         if (signedInCustomer == nullptr) {
             cout << "Please sign in first.\n";
             return;
@@ -141,13 +151,44 @@ public:
     }
 
 	void searchBrand(const string& brand) {
-        cout << "\n--- Products by Brand (" << brand << ") ---\n";
         if (pht.isEmpty()) {
             cout << "No products available.\n";
             return;
         }
-		pht.printByBrand(brand);
+        cout << "\n--- Products by Brand (" << brand << ") ---\n";
+        if (!pht.printByBrand(brand)) {
+            cout << "No products found for brand \"" << brand << "\".\n";
+        }
 	}
+
+    void returnOrderedProduct(const string& orderId, const string& productId, int qty) {
+        if (!signedInCustomer) { cout << "Please sign in first.\n"; return; }
+        Order* order = om.searchOrder(orderId);
+        if (!order || order->getcustId() != signedInCustomer->getId()) {
+            cout << "Order not found.\n"; return;
+        }
+
+        int count = order->getItemCount(), idx = -1;
+        const OrderItem* items = order->getItems();
+        for (int i = 0; i < count; ++i) if (items[i].productId == productId) { idx = i; break; }
+        if (idx < 0 || qty <= 0 || qty > items[idx].quantity) {
+            cout << "Invalid product or return quantity.\n"; return;
+        }
+
+        if (auto* p = pht.searchTable(productId)) p->setProductStock(p->getStock() + qty);
+        if (qty == items[idx].quantity && count == 1) { om.removeOrder(orderId); return; }
+
+        int keep = (qty < items[idx].quantity) ? count : count - 1;
+        OrderItem* buf = new OrderItem[keep];
+        for (int i = 0, w = 0; i < count; ++i) {
+            if (i == idx && qty == items[i].quantity) continue;
+            buf[w] = items[i];
+            if (i == idx) buf[w].quantity -= qty;
+            ++w;
+        }
+        *order = Order(order->getId(), order->getcustId(), buf, keep);
+        delete[] buf;
+    }
 
     // Anything still in the cart goes back to stock (otherwise that stock would be lost on save)
     void logOut() {

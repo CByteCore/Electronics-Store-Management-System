@@ -29,7 +29,7 @@ public:
         return cart.addProduct(product, quantity);
     }
 
-    int removeProduct(string& productId, int quantity) {
+    int removeProduct(const string& productId, int quantity) {
         return cart.removeProduct(productId, quantity);
     }
 

@@ -15,16 +15,45 @@ private:
             item = p->toOrderItem();
             item->quantity = q;
         }
-        OrderItem* getCartItem() {return item;}
-        Node* getNext() {return next;}
-        void setNext(Node *node) {next = node;}
+        // Copy of an existing cart line (used when a Cart is copied)
+        Node(const OrderItem& src) : item(new OrderItem(src)), next(nullptr) {}
+        OrderItem* getCartItem() { return item; }
+        Node* getNext() { return next; }
+        void setNext(Node *node) { next = node; }
     };
 
     Node *head, *tail;
     int itemCount;
 
+    void copyFrom(const Cart& other) {
+        Node* cur = other.head;
+        while(cur != nullptr) {
+            Node* node = new Node(*cur->getCartItem());
+            if (head == nullptr) {
+                head = tail = node;
+            }
+            else {
+                tail->setNext(node);
+                tail = node;
+            }
+            itemCount++;
+            cur = cur->getNext();
+        }
+    }
+
 public:
     Cart() : head(nullptr), tail(nullptr), itemCount(0) {}
+
+    // HashTable copies Customers (and therefore Carts), so Cart needs deep copy + destructor
+    Cart(const Cart& other) : head(nullptr), tail(nullptr), itemCount(0) { copyFrom(other); }
+    Cart& operator=(const Cart& other) {
+        if (this != &other) {
+            clear();
+            copyFrom(other);
+        }
+        return *this;
+    }
+    ~Cart() { clear(); }
 
     bool addProduct(Product& product, int quantity) {
         // Invalid quantity
@@ -64,7 +93,8 @@ public:
         return true;
     }
 
-    int removeProduct(string& productId, int quantity) {
+    // Returns how many units were actually removed (0 = invalid quantity / not in cart)
+    int removeProduct(const string& productId, int quantity) {
         // Invalid quantity
         if (quantity <= 0) {
             cout << "Quantity must be greater than zero.\n";
@@ -74,7 +104,7 @@ public:
         Node* prev = nullptr;
         for (Node* current = head; current != nullptr; prev = current, current = current->getNext()) {
             OrderItem* item = current->getCartItem();
-            if (item->productId != productId) { 
+            if (item->productId != productId) {
                 continue;
             }
 
@@ -92,7 +122,7 @@ public:
             } else {
                 prev->setNext(current->getNext());
             }
-            if (current == tail) { 
+            if (current == tail) {
                 tail = prev;
             }
 
@@ -114,7 +144,7 @@ public:
         }
 
         return items;
-    };
+    }
 
     const int& size() const { return itemCount; }
 

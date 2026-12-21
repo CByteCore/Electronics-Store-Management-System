@@ -56,46 +56,60 @@ static void runCustomerMenu(CustomerMenu& cm) {
         cout << "         CUSTOMER MENU\n";
         cout << "==============================\n";
         cout << "1. Display products\n";
-        cout << "2. Add product to cart\n";
-        cout << "3. View cart\n";
-        cout << "4. Remove product from cart\n";
-        cout << "5. Checkout\n";
-        cout << "6. View my orders\n";
-        cout << "7. Log out\n";
+        cout << "2. search products by brand\n";
+        cout << "3. Add product to cart\n";
+        cout << "4. View cart\n";
+        cout << "5. Remove product from cart\n";
+        cout << "6. Checkout\n";
+        cout << "7. View receipt / my orders\n";
+        cout << "8. Return purchased product(from order)\n";
+        cout << "9. Log out\n";
         cout << "==============================\n";
 
-        int choice = readValidInt("Enter your choice (1-7): ", 1);
+        int choice = readValidInt("Enter your choice (1-9): ", 1);
         switch (choice) {
         case 1:
             cm.displayProducts();
             break;
         case 2: {
+            string brand = readNonEmptyLine("Enter brand name: ");
+            cm.searchBrand(brand);
+            break;
+        }
+        case 3: {
             string pid = readNonEmptyLine("Enter Product ID: ");
             int qty = readValidInt("Enter quantity: ", 1);
             cm.addToCart(pid, qty);
             break;
         }
-        case 3:
+        case 4:
             cm.displayCart();
             break;
-        case 4: {
+        case 5: {
             string pid = readNonEmptyLine("Enter Product ID to remove: ");
             int qty = readValidInt("Enter quantity to remove: ", 1);
             cm.returnProduct(pid, qty);
             break;
         }
-        case 5:
+        case 6:
             cm.checkout();
             break;
-        case 6:
+        case 7:
             cm.viewMyOrders();
             break;
-        case 7:
+		case 8: {
+			string orderId = readNonEmptyLine("Enter Order ID: ");
+			string productId = readNonEmptyLine("Enter Product ID to return: ");
+			int qty = readValidInt("Enter quantity to return: ", 1);
+			cm.returnOrderedProduct(orderId, productId, qty);
+			break;
+		}
+        case 9:
             cm.logOut();              // puts leftover cart items back into stock
             running = false;
             break;
         default:
-            cout << "Invalid choice. Please select between 1 and 7.\n";
+            cout << "Invalid choice. Please select between 1 and 9.\n";
             break;
         }
     }

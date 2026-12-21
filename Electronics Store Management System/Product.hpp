@@ -2,6 +2,7 @@
 #define PRODUCT_HPP
 #include <iostream>
 #include <string>
+#include <iomanip>
 using namespace std;
 #include "Order.hpp"
 class Product
@@ -74,11 +75,16 @@ public :
 	}
 
 	void display() const {
-		cout << ProductId << " | " << ProductBrand << " | " << ProductName
-			<< " | " << ProductPrice << " EGP | Stock: " << ProductStock << " | Warranty duration in months: " << WarrantyDur << endl;
+		cout << left
+			<< setw(7) << ProductId << " | "
+			<< setw(14) << ProductBrand << " | "
+			<< setw(18) << ProductName << " | "
+			<< right << setw(8) << fixed << setprecision(2) << ProductPrice << " EGP | "
+			<< left << "Stock: " << setw(4) << ProductStock << " | "
+			<< "Warranty: " << setw(2) << WarrantyDur << " mo\n";
 	}
 
-	OrderItem* toOrderItem() {
+	OrderItem* toOrderItem() const{
 		OrderItem *item = new OrderItem;
 		item->productId = this->getId();
 		item->productName = this->getProductName();
