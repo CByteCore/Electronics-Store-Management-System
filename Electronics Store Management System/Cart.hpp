@@ -15,16 +15,52 @@ private:
             item = p->toOrderItem();
             item->quantity = q;
         }
+
+        Node(Node& other) : item(other.getCartItem()), next(nullptr) {}
+
+        ~Node() {delete item; next = nullptr;}
+
         OrderItem* getCartItem() {return item;}
         Node* getNext() {return next;}
         void setNext(Node *node) {next = node;}
     };
 
-    Node *head, *tail;
-    int itemCount;
+    Node *head = nullptr, *tail = nullptr;
+    int itemCount = 0;
 
 public:
-    Cart() : head(nullptr), tail(nullptr), itemCount(0) {}
+    Cart() {}
+
+    Cart(Cart& other) : itemCount(other.itemCount) {
+        if (other.head == nullptr) return;
+        head = new Node(*other.head);
+
+        Node *curr = head;
+        Node *other_curr = other.head;
+
+        for (int i = 1; i < itemCount; i++) {
+            curr->setNext(new Node(*other_curr->getNext()));
+            curr = curr->getNext();
+            other_curr = other_curr->getNext();
+        }
+
+        tail = curr;
+    }
+
+    ~Cart() {
+        if (head == nullptr) return;
+        Node *prev = head;
+        Node *curr = head->getNext();
+
+        for (int i = 0; i < (itemCount - 1); i++) {
+            delete prev;
+            prev = curr;
+            curr = curr->getNext();
+        }
+        delete tail;
+    }
+
+
 
     bool addProduct(Product& product, int quantity) {
         // Invalid quantity
