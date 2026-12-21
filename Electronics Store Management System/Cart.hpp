@@ -18,7 +18,7 @@ private:
 
         Node(Node& other) : item(other.getCartItem()), next(nullptr) {}
 
-        ~Node() {delete item; next = nullptr;}
+        ~Node() {item = nullptr; next = nullptr;}
 
         OrderItem* getCartItem() {return item;}
         Node* getNext() {return next;}
@@ -132,7 +132,6 @@ public:
                 tail = prev;
             }
 
-            delete item;
             delete current;
             itemCount--;
             return removed;
@@ -157,7 +156,6 @@ public:
     void clear() {
         while (head != nullptr) {
             Node* next = head->getNext();
-            delete head->getCartItem();
             delete head;
             head = next;
         }
