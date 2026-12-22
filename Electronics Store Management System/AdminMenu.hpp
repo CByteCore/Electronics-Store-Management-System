@@ -56,7 +56,7 @@ namespace admin_pt2 {
                 customerOrderReport(customers, orderMenu.getOrders());
                 break;
             case 7:
-                orderMenu.runAdminMenu();
+                orderMenu.runAdminMenu(products);
                 break;
             case 8:
                 searchByBrand(products);

@@ -34,8 +34,8 @@ public:
             saveProducts(PRODUCTS_FILE, products);
         }
         if (!loadCustomers(CUSTOMERS_FILE, customers, &nextCustomerNumber)) {
-            nextCustomerNumber = 1;
-            Customer::setNextId(1);
+            nextCustomerNumber = 1001;
+            Customer::setNextId(1001);
         }
         if (!loadOrders(ORDERS_FILE, orders, &nextOrderNumber)) {
             nextOrderNumber = 1;
@@ -120,12 +120,12 @@ public:
         return true;
     }
 
-    // Needs Customer(id, name, email) and Customer::setNextId(int).
+    // Needs Customer(id, name, email, password), getPassword() and Customer::setNextId(int).
     static bool saveCustomers(const char* path, const HashTable<Customer>& cht) {
         std::ofstream out(path);
         if (!out.is_open()) return false;
 
-        out << "id,name,email\n";
+        out << "id,name,email,password\n";
         if (cht.isEmpty()) return out.good();
 
         for (int i = 0; i < HashTable<Customer>::hashGroups; ++i) {
@@ -134,7 +134,8 @@ public:
                 const Customer& c = curr->rowData;
                 out << escapeCsv(c.getId()) << ','
                     << escapeCsv(c.getUserName()) << ','
-                    << escapeCsv(c.getEmail()) << '\n';
+                    << escapeCsv(c.getEmail()) << ','
+                    << escapeCsv(c.getPassword()) << '\n';
                 curr = curr->next;
             }
         }
@@ -152,15 +153,14 @@ public:
         bool firstLine = true;
 
         if (clearExisting) cht.clear();
-        int maxId = 0;
+        int maxId = 1000;          // customer IDs start at C1001
 
         while (nextDataRow(in, line, firstLine)) {
-            constexpr int kCols = 3;
+            constexpr int kCols = 4;   // id, name, email, password
             std::string cols[kCols];
             if (splitCsvLine(line, cols, kCols) != kCols) continue;
 
-            // Add: Customer(const std::string& id, const std::string& name, const std::string& email)
-            cht.insertItem(Customer(cols[0], cols[1], cols[2]));
+            cht.insertItem(Customer(cols[0], cols[1], cols[2], cols[3]));
 
             int num = extractNumericId(cols[0]);
             if (num > maxId) maxId = num;

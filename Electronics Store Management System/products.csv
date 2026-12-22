@@ -1,13 +1,13 @@
 id,brand,name,price,stock,warranty_months
-P1001,Samsung,Television,13.00,30,12
-P1002,Sony,Digital Camera,16.00,14,6
+P1001,Samsung,Television,13.00,12,12
+P1002,Sony,Digital Camera,16.00,19,6
 P1003,JoyRoom,Headphones,19.00,26,6
 P1004,JoyRoom,Bluetooth Speaker,22.00,9,3
 P1005,Canon,Printer,25.00,16,6
-P1006,Apple,Tablet,28.00,22,12
+P1006,Apple,Tablet,28.00,23,12
 P1007,We,Router,31.00,6,6
 P1008,Dell,Monitor,34.00,13,12
 P1009,Sony,Projector,37.00,20,6
-P1010,Xbox,Game Console,40.00,25,24
+P1010,Xbox,Game Console,40.00,27,24
 P1011,Logitech,Keyboard,43.00,10,3
 P1012,Anker,Power bank,46.00,17,3

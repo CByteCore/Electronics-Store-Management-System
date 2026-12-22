@@ -1,2 +1,2 @@
-id,name,email
-C1,Daniel,dodo@gmail.com
+id,name,email,password
+C1001,Daniel,dodo@gmail.com,dodo1

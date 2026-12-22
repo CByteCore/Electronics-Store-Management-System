@@ -5,6 +5,7 @@
 #include <string>
 #include "HashTable.hpp"
 #include "Order.hpp"
+#include "Product.hpp"
 using namespace std;
 
 class OrderMenu {
@@ -94,19 +95,36 @@ public:
         return oht.removeItem(orderId);
     }
 
-    void cancelOrderInteractive() {
+    // Cancels an order and puts every item in it back into stock
+    void cancelOrderInteractive(HashTable<Product>& products) {
         cout << "\n--- Cancel / Remove Order ---\n";
         if (oht.isEmpty()) {
             cout << "No ongoing orders.\n";
             return;
         }
-        string orderId = readNonEmptyLine("Enter Order ID to remove: ");
-        if (oht.removeItem(orderId)) {
-            cout << "Order '" << orderId << "' removed successfully.\n";
-        }
-        else {
+        string orderId = readNonEmptyLine("Enter Order ID to cancel: ");
+        Order* order = oht.searchTable(orderId);
+        if (order == nullptr) {
             cout << "Order '" << orderId << "' not found.\n";
+            return;
         }
+
+        const OrderItem* items = order->getItems();
+        for (int i = 0; i < order->getItemCount(); ++i) {
+            Product* product = products.searchTable(items[i].productId);
+            if (product != nullptr) {
+                product->setProductStock(product->getStock() + items[i].quantity);
+                cout << "Restocked " << items[i].quantity << " x " << items[i].productId
+                     << " (new stock: " << product->getStock() << ")\n";
+            }
+            else {
+                cout << "Product " << items[i].productId
+                     << " no longer exists, so it was not restocked.\n";
+            }
+        }
+
+        oht.removeItem(orderId);
+        cout << "Order '" << orderId << "' cancelled.\n";
     }
 
     Order* searchOrder(const string& orderId) {
@@ -140,7 +158,7 @@ public:
 
     void displayReceipt(const string& custId) const {
         cout << "\n--- Customer Receipt (" << custId << ") ---\n";
-        if (oht.isEmpty()) {
+        if (oht.orderAmt(custId) == 0) {
             cout << "No orders found.\n";
             return;
         }
@@ -154,7 +172,7 @@ public:
     }
 
     // Admin-side order management (customers use displayReceipt via CustomerMenu::viewMyOrders)
-    void runAdminMenu() {
+    void runAdminMenu(HashTable<Product>& products) {
         bool running = true;
         while (running) {
             cout << "\n==============================\n";
@@ -176,7 +194,7 @@ public:
                 displayAllOrders();
                 break;
             case 3:
-                cancelOrderInteractive();
+                cancelOrderInteractive(products);
                 break;
             case 4:
                 running = false;

@@ -18,12 +18,20 @@ public:
     CustomerMenu(HashTable<Product>& productHashTable, HashTable<Customer>& customerHashTable, OrderMenu& orderMenu)
         : cht(customerHashTable), pht(productHashTable), om(orderMenu), signedInCustomer(nullptr) {}
 
-    void registerCustomer(string& name, string& email) {
+    void registerCustomer(const string& name, const string& email, const string& password) {
+        if (name.empty() || email.empty() || password.empty()) {
+            cout << "Name, email and password cannot be empty.\n";
+            return;
+        }
+        if (email.find('@') == string::npos) {
+            cout << "Please enter a valid email address.\n";
+            return;
+        }
         if (cht.userExists(name, email)) {
             cout << "A customer with this name or email already exists.\n";
             return;
         }
-        Customer customer(name, email);
+        Customer customer(name, email, password);
         string id = customer.getId();
         if (cht.insertItem(customer)) {
             cout << "Registered successfully! Your Customer ID is: " << id << "\n";
@@ -33,13 +41,15 @@ public:
         }
     }
 
-    bool signIn(const string& customerId) {
-        signedInCustomer = cht.searchTable(customerId);
-        return signedInCustomer != nullptr;
-    }
-
-    bool signIn(const Customer& customer) {
-        return signIn(customer.getId());
+    bool signIn(const string& customerId, const string& password) {
+        Customer* customer = cht.searchTable(customerId);
+        if (customer == nullptr || !customer->checkPassword(password)) {
+            cout << "Invalid customer ID or password.\n";
+            return false;
+        }
+        signedInCustomer = customer;
+        cout << "Welcome, " << customer->getUserName() << "!\n";
+        return true;
     }
 
     void displayProducts() {
@@ -150,7 +160,7 @@ public:
         om.displayReceipt(signedInCustomer->getId());
     }
 
-	void searchBrand(const string& brand) {
+    void searchBrand(const string& brand) {
         if (pht.isEmpty()) {
             cout << "No products available.\n";
             return;
@@ -159,7 +169,7 @@ public:
         if (!pht.printByBrand(brand)) {
             cout << "No products found for brand \"" << brand << "\".\n";
         }
-	}
+    }
 
     void returnOrderedProduct(const string& orderId, const string& productId, int qty) {
         if (!signedInCustomer) { cout << "Please sign in first.\n"; return; }
@@ -175,7 +185,15 @@ public:
             cout << "Invalid product or return quantity.\n"; return;
         }
 
-        if (auto* p = pht.searchTable(productId)) p->setProductStock(p->getStock() + qty);
+        if (auto* p = pht.searchTable(productId)) {
+            p->setProductStock(p->getStock() + qty);
+            cout << "Returned " << qty << " unit(s) of " << productId
+                << ". New stock: " << p->getStock() << "\n";
+        }
+        else {
+            cout << "Returned " << qty << " unit(s) of " << productId
+                << " (product no longer in the catalogue, stock not updated).\n";
+        }
         if (qty == items[idx].quantity && count == 1) { om.removeOrder(orderId); return; }
 
         int keep = (qty < items[idx].quantity) ? count : count - 1;

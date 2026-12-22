@@ -31,15 +31,13 @@ static void runCustomerMenu(CustomerMenu& cm) {
         if (choice == 1) {
             string name = readNonEmptyLine("Enter your name: ");
             string email = readNonEmptyLine("Enter your email: ");
-            cm.registerCustomer(name, email);          // prints the new customer ID
+            string password = readNonEmptyLine("Choose a password: ");
+            cm.registerCustomer(name, email, password);   // prints the new customer ID
         }
         else if (choice == 2) {
             string id = readNonEmptyLine("Enter your Customer ID: ");
-            if (cm.signIn(id)) {
-                cout << "Signed in.\n";
-                break;
-            }
-            cout << "No customer found with that ID.\n";
+            string password = readNonEmptyLine("Enter your password: ");
+            if (cm.signIn(id, password)) break;       // signIn prints the welcome / error message
         }
         else if (choice == 3) {
             return;
@@ -97,13 +95,13 @@ static void runCustomerMenu(CustomerMenu& cm) {
         case 7:
             cm.viewMyOrders();
             break;
-		case 8: {
-			string orderId = readNonEmptyLine("Enter Order ID: ");
-			string productId = readNonEmptyLine("Enter Product ID to return: ");
-			int qty = readValidInt("Enter quantity to return: ", 1);
-			cm.returnOrderedProduct(orderId, productId, qty);
-			break;
-		}
+        case 8: {
+            string orderId = readNonEmptyLine("Enter Order ID: ");
+            string productId = readNonEmptyLine("Enter Product ID to return: ");
+            int qty = readValidInt("Enter quantity to return: ", 1);
+            cm.returnOrderedProduct(orderId, productId, qty);
+            break;
+        }
         case 9:
             cm.logOut();              // puts leftover cart items back into stock
             running = false;
@@ -159,12 +157,13 @@ static void runMainMenu(HashTable<Product>& products, int& nextProductNumber,
 }
 
 int main() {
+	cout << fixed << setprecision(2); //prices precision for all outputs
     HashTable<Product> products;
     HashTable<Customer> customers;
     HashTable<Admin> admins;
-    OrderMenu orderMenu;                       // owns the HashTable<Order>
+    OrderMenu orderMenu; // owns the HashTable<Order>
     int nextProductNumber = 1001;
-    int nextCustomerNumber = 1;
+    int nextCustomerNumber = 1001;
     int nextOrderNumber = 1;
 
     FileHandler::loadAll(products, nextProductNumber,

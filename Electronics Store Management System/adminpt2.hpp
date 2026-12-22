@@ -62,7 +62,9 @@ namespace admin_pt2 {
             return;
         }
         string brand = readNonEmptyLine("Enter brand name: ");
-        products.printByBrand(brand);
+        if (!products.printByBrand(brand)) {
+            cout << "No products found for brand \"" << brand << "\".\n";
+        }
     }
 
     template <typename ProductT>
