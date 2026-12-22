@@ -10,12 +10,12 @@
 #include "FileHandler.hpp"
 using namespace std;
 
-//reuse the input helper in adminpt2.hpp 
+//reuse the input helper from adminpt2.hpp 
 using admin_pt2::readValidInt;
 using admin_pt2::readNonEmptyLine;
 
 
-//Customer side: register / sign in, then the signed-in menu
+//customer
 static void runCustomerMenu(CustomerMenu& cm) {
     // 1) register or sign in
     while (true) {
@@ -37,7 +37,7 @@ static void runCustomerMenu(CustomerMenu& cm) {
         else if (choice == 2) {
             string id = readNonEmptyLine("Enter your Customer ID: ");
             string password = readNonEmptyLine("Enter your password: ");
-            if (cm.signIn(id, password)) break;       // signIn prints the welcome / error message
+            if (cm.signIn(id, password)) break;     
         }
         else if (choice == 3) {
             return;
